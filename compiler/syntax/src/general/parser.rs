@@ -1,10 +1,13 @@
 use source::map::SourceId;
 
-use crate::general::grammar::GraphNodeId;
+use crate::general::{
+    extension::ExtensionId,
+    grammar::{CompiledGrammar, GraphNodeId},
+};
 
 pub struct ParseResult;
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
 pub struct SearchNodeId(pub usize);
 
 pub struct SearchNode {
@@ -13,19 +16,29 @@ pub struct SearchNode {
     pub predecessor: Option<SearchNodeId>,
 }
 
-pub struct ParseCost;
-
-pub struct ReturnStack {
-    // where to return to on a return transition
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct ParseCost {
+    cost: usize,
 }
 
 pub struct ParseState {
     pub graph: GraphNodeId,
     pub stack: ReturnStack,
-    // todo
 }
 
-pub struct Parser {}
+pub struct ReturnStack {
+    frames: Vec<ReturnFrame>,
+}
+
+pub struct ReturnFrame {
+    extension: ExtensionId,
+    node_id: GraphNodeId,
+}
+
+pub struct Parser {
+    grammar: CompiledGrammar,
+    nodes: Vec<SearchNode>,
+}
 
 impl Parser {
     pub fn new() -> Self {

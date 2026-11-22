@@ -4,7 +4,6 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-syntax = { path = "compiler/syntax" }
 cli = { path = "compiler/cli" }
 playground = { path = "playground" }
 tokio = { version = "1.53.1", features = ["full"] }
@@ -14,7 +13,8 @@ members = [
     "compiler/cli",
     "compiler/core",
     "compiler/elaborator",
-    "compiler/pipeline", "compiler/source",
+    "compiler/pipeline",
+    "compiler/source",
     "compiler/surface",
     "compiler/syntax",
     "playground",

@@ -24,7 +24,7 @@ pub enum Expr {
     Ref(RuleRef),
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub enum RuleRef {
     Local(RuleId),
     Global(GlobalRuleId),
@@ -46,24 +46,16 @@ pub enum RuleName {
 
 #[derive(Debug, Default, Clone)]
 pub struct RuleRegistry {
-    rules: HashMap<RuleId, Rule>,
-    names: HashMap<RuleName, RuleId>,
-    exprs: Vec<Expr>,
+    pub rules: HashMap<RuleId, Rule>,
+    pub names: HashMap<RuleName, RuleId>,
+    pub exprs: Vec<Expr>,
     next_id: usize,
 }
 
 impl RuleRegistry {
-    pub fn get_rule(&self, id: RuleId) -> Option<&Rule> {
-        self.rules.get(&id)
-    }
-
     pub fn get_expr(&self, id: ExprId) -> Option<&Expr> {
         let ExprId(index) = id;
         self.exprs.get(index)
-    }
-
-    pub fn get_rules_iter(&self) -> impl IntoIterator<Item = (RuleId, &Rule)> {
-        self.rules.iter().map(|(id, rule)| (*id, rule))
     }
 
     pub fn declare_builtin(&mut self, name: &'static str) -> RuleId {
