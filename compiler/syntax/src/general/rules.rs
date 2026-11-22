@@ -2,6 +2,8 @@ use std::collections::HashMap;
 
 use source::map::TextRef;
 
+use crate::general::extension::GlobalRuleId;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ExprId(pub usize);
 
@@ -9,16 +11,6 @@ pub struct ExprId(pub usize);
 pub enum Literal {
     Bootstrap(char),
     Source(TextRef),
-}
-
-pub enum ExprBuilder {
-    Literal(Literal),
-    Seq(Vec<ExprBuilder>),
-    Alt(Vec<ExprBuilder>),
-    Opt(Box<ExprBuilder>),
-    Star(Box<ExprBuilder>),
-    Plus(Box<ExprBuilder>),
-    Ref(RuleId),
 }
 
 #[derive(Debug, Clone)]
@@ -29,7 +21,13 @@ pub enum Expr {
     Opt(ExprId),
     Star(ExprId),
     Plus(ExprId),
-    Ref(RuleId),
+    Ref(RuleRef),
+}
+
+#[derive(Debug, Clone)]
+pub enum RuleRef {
+    Local(RuleId),
+    Global(GlobalRuleId),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -37,7 +35,7 @@ pub struct RuleId(pub usize);
 
 #[derive(Debug, Clone)]
 pub struct Rule {
-    expression: ExprId,
+    pub expression: ExprId,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -55,6 +53,19 @@ pub struct RuleRegistry {
 }
 
 impl RuleRegistry {
+    pub fn get_rule(&self, id: RuleId) -> Option<&Rule> {
+        self.rules.get(&id)
+    }
+
+    pub fn get_expr(&self, id: ExprId) -> Option<&Expr> {
+        let ExprId(index) = id;
+        self.exprs.get(index)
+    }
+
+    pub fn get_rules_iter(&self) -> impl IntoIterator<Item = (RuleId, &Rule)> {
+        self.rules.iter().map(|(id, rule)| (*id, rule))
+    }
+
     pub fn declare_builtin(&mut self, name: &'static str) -> RuleId {
         self.declare_rule(RuleName::Bootstrap(name))
     }
@@ -89,15 +100,25 @@ impl RuleRegistry {
     }
 }
 
+pub enum ExprBuilder {
+    Literal(Literal),
+    Seq(Vec<ExprBuilder>),
+    Alt(Vec<ExprBuilder>),
+    Opt(Box<ExprBuilder>),
+    Star(Box<ExprBuilder>),
+    Plus(Box<ExprBuilder>),
+    Ref(RuleRef),
+}
+
 impl RuleRegistry {
     pub fn ref_rule(&self, rule: RuleId) -> ExprBuilder {
-        ExprBuilder::Ref(rule)
+        ExprBuilder::Ref(RuleRef::Local(rule))
     }
 
     pub fn ref_builtin(&self, name: &'static str) -> Option<ExprBuilder> {
-        Some(ExprBuilder::Ref(
+        Some(ExprBuilder::Ref(RuleRef::Local(
             *self.names.get(&RuleName::Bootstrap(name))?,
-        ))
+        )))
     }
 
     pub fn string(&self, s: &'static str) -> ExprBuilder {
@@ -181,28 +202,32 @@ impl RuleRegistry {
         output
     }
 
+    fn format_rule_ref(&self, rule_ref: &RuleRef) -> String {
+        match rule_ref {
+            RuleRef::Local(RuleId(rule)) => self
+                .names
+                .iter()
+                .find_map(|(name, RuleId(id))| {
+                    if id == rule {
+                        Some(match name {
+                            RuleName::Bootstrap(name) => name.to_ascii_uppercase(),
+                            RuleName::Source(source) => format!("{:?}", source),
+                        })
+                    } else {
+                        None
+                    }
+                })
+                .unwrap_or_else(|| format!("<rule:{}>", rule)),
+            RuleRef::Global(rule) => format!("<global:{:?}>", rule),
+        }
+    }
+
     fn format_expr(&self, id: ExprId, parent_precedence: u8) -> String {
         let ExprId(index) = id;
         let (precedence, result) = match &self.exprs[index] {
             Expr::Literal(Literal::Bootstrap(c)) => (4, format!("{:?}", c.to_string())),
             Expr::Literal(Literal::Source(source)) => (4, format!("<source:{:?}>", source)),
-            Expr::Ref(RuleId(rule)) => {
-                let name = self
-                    .names
-                    .iter()
-                    .find_map(|(name, RuleId(id))| {
-                        if id == rule {
-                            Some(match name {
-                                RuleName::Bootstrap(name) => name.to_ascii_uppercase(),
-                                RuleName::Source(source) => format!("{:?}", source),
-                            })
-                        } else {
-                            None
-                        }
-                    })
-                    .unwrap_or_else(|| format!("<rule:{}>", rule));
-                (4, name)
-            }
+            Expr::Ref(rule_ref) => (4, self.format_rule_ref(rule_ref)),
             Expr::Seq(items) => {
                 let mut parts = Vec::new();
                 let mut literal = String::new();
