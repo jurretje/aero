@@ -32,12 +32,4 @@ impl ExtensionRegistry {
     pub fn get(&self, id: &ExtensionId) -> Option<&SyntaxExtension> {
         todo!()
     }
-
-    pub fn resolve_dependencies(&self) {
-        todo!()
-    }
-
-    pub fn compile(&self) -> Result<GrammarGraph, ()> {
-        todo!()
-    }
 }
