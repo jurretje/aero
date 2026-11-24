@@ -1,6 +1,12 @@
 use std::collections::HashMap;
 
-use crate::general::rules::{Rule, RuleId, RuleRegistry};
+use crate::general::{
+    grammar::GrammarGraph,
+    rules::{Rule, RuleId, RuleName, RuleRegistry},
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ExtensionId(pub usize);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct GlobalRuleId {
@@ -8,28 +14,37 @@ pub struct GlobalRuleId {
     pub rule: RuleId,
 }
 
-pub struct SyntaxExtension {
-    pub rule_registry: RuleRegistry,
+pub trait RuleResolver {
+    fn resolve(&self, name: RuleName) -> Option<GlobalRuleId>;
 }
+
+#[derive(Debug)]
+pub struct SyntaxExtension(RuleRegistry);
 
 impl SyntaxExtension {
     pub fn iter(&self) -> impl IntoIterator<Item = (RuleId, &Rule)> {
-        self.rule_registry
-            .rules
-            .iter()
-            .map(|(id, rule)| (*id, rule))
+        let Self(reg) = self;
+        reg.rules.iter().map(|(id, rule)| (*id, rule))
+    }
+
+    pub fn get_registry(&self) -> &RuleRegistry {
+        let Self(reg) = self;
+        reg
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct ExtensionId(pub usize);
-
+#[derive(Debug, Default)]
 pub struct ExtensionRegistry {
     extensions: HashMap<ExtensionId, SyntaxExtension>,
+    compiled: HashMap<ExtensionId, GrammarGraph>,
     next_id: usize,
 }
 
 impl ExtensionRegistry {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
     pub fn register(&mut self, extension: SyntaxExtension) -> ExtensionId {
         let id = ExtensionId(self.next_id);
         self.next_id += 1;

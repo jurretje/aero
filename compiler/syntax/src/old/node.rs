@@ -32,20 +32,20 @@ impl Node {
             }
 
             NodeKind::Rule(_) => {
-                let mut cursor = self.span.start.position;
+                let mut cursor = self.span.start.offset;
 
                 for child in &self.children {
-                    if cursor < child.span.start.position {
-                        out.push_str(&input[cursor..child.span.start.position]);
+                    if cursor < child.span.start.offset {
+                        out.push_str(&input[cursor..child.span.start.offset]);
                     }
 
                     child.write_highlighted(input, out, theme);
 
-                    cursor = child.span.end.position;
+                    cursor = child.span.end.offset;
                 }
 
-                if cursor < self.span.end.position {
-                    out.push_str(&input[cursor..self.span.end.position]);
+                if cursor < self.span.end.offset {
+                    out.push_str(&input[cursor..self.span.end.offset]);
                 }
             }
         }

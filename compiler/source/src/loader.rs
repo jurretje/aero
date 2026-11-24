@@ -1,7 +1,7 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::{
-    map::{SourceMap, SourceId},
+    map::{SourceId, SourceMap},
     span::Span,
 };
 
@@ -13,7 +13,7 @@ pub trait SourceResolver {
     fn child_request(&self, parent: SourceId, source: &str, span: Span) -> Self::Request;
 }
 
-pub trait FileProvider {
+pub trait SourceProvider {
     type Request;
     type Error;
 
@@ -27,14 +27,10 @@ pub struct SourceLoader<P, R> {
 
 impl<P, R> SourceLoader<P, R>
 where
-    P: FileProvider,
+    P: SourceProvider,
     R: SourceResolver<Request = P::Request>,
 {
-    pub fn load_root(
-        &mut self,
-        sources: &mut SourceMap,
-        name: &str,
-    ) -> Result<SourceId, P::Error> {
+    pub fn load_root(&mut self, sources: &mut SourceMap, name: &str) -> Result<SourceId, P::Error> {
         let request = self.resolver.root_request(name);
         let source = self.provider.load(&request)?;
 
@@ -60,7 +56,7 @@ pub struct SystemFileProvider {
     pub root: PathBuf,
 }
 
-impl FileProvider for SystemFileProvider {
+impl SourceProvider for SystemFileProvider {
     type Request = PathBuf;
     type Error = std::io::Error;
 

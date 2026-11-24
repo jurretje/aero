@@ -22,13 +22,6 @@ ind Exists {a : Sort u} {P : a -> Prop} : Prop :=
 | intro (w : a) (h : P w) : Self P
 elim rec
 
-ind Eq {a : Sort u} (x : a) : a -> Prop :=
-| refl : Self x x
-elim rec
-
-ind Eq {a : Sort u} (x : a) : a -> Prop :=
-| refl : Self x x
-elim rec
 
 ind False : Prop :=
 elim rec

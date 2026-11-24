@@ -1,5 +1,5 @@
 #[syntax::ident]
-rule 
+rule IDENTIFIER :=
 
 extend builtin::declaration with
 #[syntax::inductive]

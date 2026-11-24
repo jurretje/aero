@@ -121,15 +121,7 @@ async fn analyze_code(
     State(state): State<AppState>,
     Json(request): Json<AnalysisRequest>,
 ) -> Result<Json<AnalysisResponse>, StatusCode> {
-    let comp = state.compiler.read().await;
-    let analysis = comp.analyze(&request.source);
-
-    Ok(Json(AnalysisResponse {
-        success: true,
-        tokens: analysis.tokens,
-        ast: analysis.parsed,
-        grammar_graph: None,
-    }))
+    todo!()
 }
 
 #[derive(Deserialize)]

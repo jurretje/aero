@@ -12,7 +12,14 @@ pub struct Span {
 
 impl Span {
     pub fn text<'s>(&self, s: &'s str) -> &'s str {
-        &s[self.start.position..self.end.position]
+        &s[self.start.offset..self.end.offset]
+    }
+
+    pub fn from(s: &str, start: usize, end: usize) -> Self {
+        Self {
+            start: Location::from(s, start),
+            end: Location::from(s, end),
+        }
     }
 
     pub fn combine(first: Self, second: Self) -> Self {

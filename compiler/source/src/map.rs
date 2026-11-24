@@ -28,6 +28,10 @@ pub struct SourceMap {
 }
 
 impl SourceMap {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
     pub fn insert_root(&mut self, path: String, source: String) -> SourceId {
         let index = self.root_names.len();
         self.root_names.push(path);

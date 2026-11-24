@@ -2,10 +2,10 @@ use std::collections::HashMap;
 
 use crate::general::{
     extension::{ExtensionId, ExtensionRegistry, GlobalRuleId, SyntaxExtension},
-    rules::{Expr, ExprId, Literal, RuleRef, RuleRegistry},
+    rules::{Expr, ExprId, Literal, RuleRegistry},
 };
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub struct GrammarGraph {
     pub transitions: HashMap<GraphNodeId, Vec<GraphTransition>>,
 }
@@ -13,6 +13,7 @@ pub struct GrammarGraph {
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Hash)]
 pub struct GraphNodeId(pub usize);
 
+#[derive(Debug)]
 pub enum GraphTransition {
     Epsilon {
         target: GraphNodeId,
@@ -93,7 +94,7 @@ impl GrammarCompiler {
 
             self.add_transition(end, GraphTransition::Return);
 
-            self.compile_expr(&extension.rule_registry, rule.expression, fragment)?;
+            self.compile_expr(&extension.get_registry(), rule.expression, fragment)?;
         }
 
         Ok(std::mem::take(&mut self.graph))
@@ -185,17 +186,7 @@ impl GrammarCompiler {
                 self.compile_plus(rr, *item, fragment)?;
             }
             Expr::Plus(item) => self.compile_plus(rr, *item, fragment)?,
-            Expr::Ref(rule_ref) => {
-                let rule = match *rule_ref {
-                    RuleRef::Local(rule) => GlobalRuleId {
-                        extension: self.current_extension,
-                        rule,
-                    },
-                    RuleRef::Global(id) => id,
-                };
-
-                self.add_transition(start, GraphTransition::Call { target: end, rule });
-            }
+            Expr::Ref(_) => todo!(),
         }
 
         Ok(())

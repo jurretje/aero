@@ -2,8 +2,6 @@ use std::collections::HashMap;
 
 use source::map::TextRef;
 
-use crate::general::extension::GlobalRuleId;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ExprId(pub usize);
 
@@ -24,10 +22,10 @@ pub enum Expr {
     Ref(RuleRef),
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub enum RuleRef {
     Local(RuleId),
-    Global(GlobalRuleId),
+    External(RuleName),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -210,7 +208,7 @@ impl RuleRegistry {
                     }
                 })
                 .unwrap_or_else(|| format!("<rule:{}>", rule)),
-            RuleRef::Global(rule) => format!("<global:{:?}>", rule),
+            RuleRef::External(rule) => format!("<global:{:?}>", rule),
         }
     }
 

@@ -1,10 +1,8 @@
-use elaborator::Elaborator;
 use serde::{Deserialize, Serialize};
 use source::{
-    map::{SourceMap, SourceId},
+    map::{SourceId, SourceMap},
     span::Span,
 };
-use surface::Module;
 use syntax::{
     grammar::build_grammar,
     graph::{GrammarGraph, GrammarGraphBuilder},
@@ -14,8 +12,6 @@ use syntax::{
     theme::{Style, ThemeName},
     token::TokenKind,
 };
-
-use crate::{diagnostics::Diagnostic, lowering::Lowerer};
 
 pub mod diagnostics;
 pub mod lowering;
@@ -56,46 +52,16 @@ pub struct CompileOutput {}
 
 pub struct Compiler {
     pub options: CompilerOptions,
-    pub grammar_graph: GrammarGraph,
-    pub sources: SourceMap,
 }
 
 impl Compiler {
     pub fn new() -> Self {
-        let grammar_graph = GrammarGraphBuilder::new(&build_grammar()).build();
-
         Self {
             options: CompilerOptions::default(),
-            grammar_graph,
-            sources: SourceMap::default(),
         }
     }
 
-    pub fn compile(&mut self, source_id: SourceId) -> CompileOutput {
-        todo!()
-    }
-
-    pub fn analyze(&self, source: &str) -> Analysis {
-        let mut lexer = Lexer::new(source);
-        let (tokens, _) = lexer.tokens();
-
-        let parser_output = parse(&self.grammar_graph, &tokens, self.options.parse_costs);
-
-        let ast = build_ast(&parser_output.actions, &tokens);
-
-        Analysis {
-            tokens: tokens
-                .iter()
-                .map(|tok| {
-                    let style = tok.kind.style();
-                    StylizedToken {
-                        kind: tok.kind,
-                        span: tok.span.clone(),
-                        style,
-                    }
-                })
-                .collect(),
-            parsed: ast,
-        }
+    pub fn compile(&mut self, sources: &mut SourceMap, roots: &[SourceId]) -> CompileOutput {
+        CompileOutput {}
     }
 }
