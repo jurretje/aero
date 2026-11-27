@@ -1,7 +1,12 @@
-#[syntax::ident]
-rule IDENTIFIER :=
+syntax {
+    #[syntax::alphabetic]
+    rule ALPHABETIC := 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'l' | 'm' | 'n' | 'o' | 'p' | 'q' | 'r' | 's' | 't' | 'u' | 'v' | 'w' | 'x' | 'y' | 'z'
+    #[syntax::ident]
+    rule IDENTIFIER := ''
+    #[syntax::syntax_strings]
 
-extend builtin::declaration with
-#[syntax::inductive]
-rule INDUCTIVE := 
 
+    extend #[] with
+    #[syntax::inductive]
+    rule INDUCTIVE := 
+}

@@ -52,8 +52,8 @@ impl ExtensionRegistry {
         id
     }
 
-    pub fn get(&self, id: &ExtensionId) -> Option<&SyntaxExtension> {
-        self.extensions.get(id)
+    pub fn get(&self, id: ExtensionId) -> Option<&SyntaxExtension> {
+        self.extensions.get(&id)
     }
 
     pub fn iter(&self) -> impl IntoIterator<Item = (ExtensionId, &SyntaxExtension)> {
