@@ -1,22 +1,27 @@
-use source::span::Span;
+use std::path::PathBuf;
 
-use crate::general::{extension::GlobalRuleId, tree::SyntaxNode};
+use source::{loader::SourceResolver, map::SourceMap};
 
-pub struct ModuleRuleDefinitions {
-    identifier: GlobalRuleId,
-    separator: GlobalRuleId,
-}
-
-pub struct ModulePath {
-    segments: Vec<Span>,
-}
+use crate::general::path::MPath;
 
 pub struct ModuleResolver {}
 
-impl ModuleResolver {
-    pub fn resolve(node: &SyntaxNode) -> Result<ModulePath, ()> {
-        
-        
+impl SourceResolver for ModuleResolver {
+    type Location = PathBuf;
+
+    type Path = MPath;
+
+    type Error = ();
+
+    fn root_request(&self, name: &str) -> Result<Self::Location, Self::Error> {
+        todo!()
+    }
+
+    fn dependency_request(
+        &self,
+        sources: &SourceMap,
+        path: &Self::Path,
+    ) -> Result<Self::Location, Self::Error> {
         todo!()
     }
 }

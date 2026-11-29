@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 
-use source::map::TextRef;
+use source::map::Region;
+
+use crate::general::annotations::Annotation;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ExprId(pub usize);
@@ -8,7 +10,7 @@ pub struct ExprId(pub usize);
 #[derive(Debug, Clone)]
 pub enum Literal {
     Bootstrap(char),
-    Source(TextRef),
+    Source(Region),
 }
 
 #[derive(Debug, Clone)]
@@ -34,12 +36,13 @@ pub struct RuleId(pub usize);
 #[derive(Debug, Clone)]
 pub struct Rule {
     pub expression: ExprId,
+    pub attributes: Vec<Annotation>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum RuleName {
     Bootstrap(&'static str),
-    Source(TextRef),
+    Source(Region),
 }
 
 #[derive(Debug, Default, Clone)]
@@ -79,7 +82,13 @@ impl RuleRegistry {
     }
 
     fn define_rule(&mut self, id: RuleId, expression: ExprId) -> Option<RuleId> {
-        self.rules.insert(id, Rule { expression });
+        self.rules.insert(
+            id,
+            Rule {
+                expression,
+                attributes: Vec::new(),
+            },
+        );
         Some(id)
     }
 

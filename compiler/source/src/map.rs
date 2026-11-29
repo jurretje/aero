@@ -6,18 +6,18 @@ use crate::span::Span;
 pub struct SourceId(pub usize);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct TextRef {
+pub struct Region {
     pub source: SourceId,
     pub span: Span,
 }
 
 pub enum FileName {
     Root(usize),
-    Source { source: SourceId, span: Span },
+    Source(Region),
 }
 
 pub struct SourceFile {
-    name: FileName,
+    pub name: FileName,
     source: String,
 }
 
@@ -32,9 +32,9 @@ impl SourceMap {
         Self::default()
     }
 
-    pub fn insert_root(&mut self, path: String, source: String) -> SourceId {
+    pub fn insert_root(&mut self, name: String, source: String) -> SourceId {
         let index = self.root_names.len();
-        self.root_names.push(path);
+        self.root_names.push(name);
 
         let id = SourceId(self.files.len());
         self.files.insert(
@@ -54,10 +54,10 @@ impl SourceMap {
         self.files.insert(
             id,
             SourceFile {
-                name: FileName::Source {
+                name: FileName::Source(Region {
                     source: parent,
                     span,
-                },
+                }),
                 source,
             },
         );
@@ -69,7 +69,7 @@ impl SourceMap {
         &self.files[&id].source
     }
 
-    pub fn get_text(&self, text_ref: TextRef) -> &str {
-        text_ref.span.text(self.get_source(text_ref.source))
+    pub fn get_text(&self, region: Region) -> &str {
+        region.span.text(self.get_source(region.source))
     }
 }

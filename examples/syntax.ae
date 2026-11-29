@@ -1,12 +1,22 @@
 syntax {
-    #[syntax::alphabetic]
-    rule ALPHABETIC := 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'l' | 'm' | 'n' | 'o' | 'p' | 'q' | 'r' | 's' | 't' | 'u' | 'v' | 'w' | 'x' | 'y' | 'z'
-    #[syntax::ident]
-    rule IDENTIFIER := ''
+    #[syntax::any_char]
+    rule ANY_CHAR := todo
+
     #[syntax::syntax_strings]
+    rule SYNTAX_STRING := '"' (ANY_CHAR)+ '"' =>  
+}
 
+syntax {
+    
+    #[syntax::alphabetic::lowercase]
+    rule LOWERCASE_ALPHABETIC := "abcdefghijklmnopqrstuvwxyz"
+    
+    #[syntax::alphabetic::uppercase]
+    rule UPPERCASE_ALPHABETIC := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-    extend #[] with
-    #[syntax::inductive]
-    rule INDUCTIVE := 
+    #[syntax::alphabetic::full]
+    rule ALPHABETIC := LOWERCASE_ALPHABETIC | UPPERCASE_ALPHABETIC
+    
+    #[syntax::ident]
+    rule IDENTIFIER := ('_' | ALPHABETIC)+
 }

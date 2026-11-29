@@ -35,7 +35,7 @@ impl Elaborator {
         let mut errors = Vec::new();
 
         for decl in &module.declarations {
-            let result = match &decl.node {
+            let result = match &decl.inner {
                 surface::Declaration::Definition(definition) => self
                     .elaborate_definition(definition)
                     .map(core::Declaration::Definition),
@@ -104,7 +104,7 @@ impl Elaborator {
 
         let mut cons = Vec::with_capacity(inductive.cons.len());
         for constructor in &inductive.cons {
-            cons.push(self.elaborate_constructor(&constructor.node, &inductive.parameters)?);
+            cons.push(self.elaborate_constructor(&constructor.inner, &inductive.parameters)?);
         }
 
         self.ctx.reset_self();
@@ -158,7 +158,7 @@ impl Elaborator {
     }
 
     pub fn elaborate_expr(&mut self, expr: &Expr) -> Result<Term, ElabError> {
-        match &expr.node {
+        match &expr.inner {
             ExprKind::Identifier(id) => {
                 if let Some((index, _)) = self.ctx.lookup_name(id) {
                     return Ok(Term::Var(index));
@@ -207,7 +207,7 @@ impl Elaborator {
             return self.elaborate_expr(body);
         };
 
-        let binder = &binder.node;
+        let binder = &binder.inner;
 
         let ty = binder.ty.as_ref().ok_or(ElabError::CannotInferBinderType)?;
 

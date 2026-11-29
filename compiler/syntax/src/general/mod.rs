@@ -1,8 +1,10 @@
 pub mod astar;
+pub mod annotations;
 pub mod bootstrap;
 pub mod extension;
 pub mod grammar;
 pub mod module;
 pub mod parser;
+pub mod path;
 pub mod rules;
 pub mod tree;

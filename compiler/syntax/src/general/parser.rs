@@ -1,8 +1,7 @@
 use std::collections::HashSet;
 
 use source::{
-    location::Location,
-    map::{SourceId, SourceMap, TextRef},
+    map::{Region, SourceId, SourceMap},
     span::Span,
 };
 
@@ -84,7 +83,7 @@ impl Parser {
         sources: &SourceMap,
         position: ParsePosition,
         literal: &Literal,
-    ) -> Option<(TextRef, ParsePosition)> {
+    ) -> Option<(Region, ParsePosition)> {
         let source = sources.get_source(position.source);
 
         let expected = match literal {
@@ -98,7 +97,7 @@ impl Parser {
                 let end = position.offset + ch.len_utf8();
 
                 return Some((
-                    TextRef {
+                    Region {
                         source: position.source,
                         span: Span::from(source, position.offset, end),
                     },
@@ -120,7 +119,7 @@ impl Parser {
         let end = position.offset + expected.len();
 
         Some((
-            TextRef {
+            Region {
                 source: position.source,
                 span: Span::from(source, position.offset, end),
             },

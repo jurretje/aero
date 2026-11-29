@@ -1,23 +1,33 @@
-use std::path::PathBuf;
-
 use crate::{
     map::{SourceId, SourceMap},
     span::Span,
 };
 
 pub trait SourceResolver {
-    type Request;
+    type Location;
+    type Path;
+    type Error;
 
-    fn root_request(&self, name: &str) -> Self::Request;
+    fn root_request(&self, name: &str) -> Result<Self::Location, Self::Error>;
 
-    fn child_request(&self, parent: SourceId, source: &str, span: Span) -> Self::Request;
+    fn dependency_request(
+        &self,
+        sources: &SourceMap,
+        path: &Self::Path,
+    ) -> Result<Self::Location, Self::Error>;
 }
 
 pub trait SourceProvider {
-    type Request;
+    type Location;
     type Error;
 
-    fn load(&mut self, request: &Self::Request) -> Result<String, Self::Error>;
+    fn load(&mut self, request: &Self::Location) -> Result<String, Self::Error>;
+}
+
+#[derive(Debug)]
+pub enum LoadError<ResolveError, ProviderError> {
+    Resolve(ResolveError),
+    Provider(ProviderError),
 }
 
 pub struct SourceLoader<P, R> {
@@ -28,39 +38,36 @@ pub struct SourceLoader<P, R> {
 impl<P, R> SourceLoader<P, R>
 where
     P: SourceProvider,
-    R: SourceResolver<Request = P::Request>,
+    R: SourceResolver<Location = P::Location>,
 {
-    pub fn load_root(&mut self, sources: &mut SourceMap, name: &str) -> Result<SourceId, P::Error> {
-        let request = self.resolver.root_request(name);
-        let source = self.provider.load(&request)?;
+    pub fn load_root(
+        &mut self,
+        sources: &mut SourceMap,
+        name: &str,
+    ) -> Result<SourceId, LoadError<R::Error, P::Error>> {
+        let request = self
+            .resolver
+            .root_request(name)
+            .map_err(LoadError::Resolve)?;
+        let source = self.provider.load(&request).map_err(LoadError::Provider)?;
 
         Ok(sources.insert_root(name.to_string(), source))
     }
 
-    pub fn load_child(
+    pub fn load_dependency(
         &mut self,
         sources: &mut SourceMap,
         parent: SourceId,
+        path: &R::Path,
         span: Span,
-    ) -> Result<SourceId, P::Error> {
+    ) -> Result<SourceId, LoadError<R::Error, P::Error>> {
         let request = self
             .resolver
-            .child_request(parent, sources.get_source(parent), span);
+            .dependency_request(sources, path)
+            .map_err(LoadError::Resolve)?;
 
-        let source = self.provider.load(&request)?;
+        let source = self.provider.load(&request).map_err(LoadError::Provider)?;
+
         Ok(sources.insert_source(parent, span, source))
-    }
-}
-
-pub struct SystemFileProvider {
-    pub root: PathBuf,
-}
-
-impl SourceProvider for SystemFileProvider {
-    type Request = PathBuf;
-    type Error = std::io::Error;
-
-    fn load(&mut self, request: &Self::Request) -> Result<String, Self::Error> {
-        std::fs::read_to_string(self.root.join(request))
     }
 }

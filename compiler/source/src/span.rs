@@ -33,17 +33,17 @@ impl Span {
 #[derive(Clone)]
 pub struct Spanned<T> {
     pub span: Span,
-    pub node: T,
+    pub inner: T,
 }
 
 impl<T> Spanned<T> {
-    pub fn new(span: Span, node: T) -> Self {
-        Self { span, node }
+    pub fn new(span: Span, inner: T) -> Self {
+        Self { span, inner }
     }
 
     pub fn map<U>(self, f: impl FnOnce(T) -> U) -> Spanned<U> {
         Spanned {
-            node: f(self.node),
+            inner: f(self.inner),
             span: self.span,
         }
     }
@@ -52,9 +52,9 @@ impl<T> Spanned<T> {
 impl<T: Debug> Debug for Spanned<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         if f.alternate() {
-            write!(f, "{:#?}", self.node)
+            write!(f, "{:#?}", self.inner)
         } else {
-            write!(f, "{:?}", self.node)
+            write!(f, "{:?}", self.inner)
         }
     }
 }
