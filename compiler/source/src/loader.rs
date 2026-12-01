@@ -45,11 +45,11 @@ where
         sources: &mut SourceMap,
         name: &str,
     ) -> Result<SourceId, LoadError<R::Error, P::Error>> {
-        let request = self
+        let location = self
             .resolver
             .root_request(name)
             .map_err(LoadError::Resolve)?;
-        let source = self.provider.load(&request).map_err(LoadError::Provider)?;
+        let source = self.provider.load(&location).map_err(LoadError::Provider)?;
 
         Ok(sources.insert_root(name.to_string(), source))
     }
@@ -61,12 +61,12 @@ where
         path: &R::Path,
         span: Span,
     ) -> Result<SourceId, LoadError<R::Error, P::Error>> {
-        let request = self
+        let location = self
             .resolver
             .dependency_request(sources, path)
             .map_err(LoadError::Resolve)?;
 
-        let source = self.provider.load(&request).map_err(LoadError::Provider)?;
+        let source = self.provider.load(&location).map_err(LoadError::Provider)?;
 
         Ok(sources.insert_source(parent, span, source))
     }

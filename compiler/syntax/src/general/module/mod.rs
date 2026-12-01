@@ -2,9 +2,16 @@ use std::path::PathBuf;
 
 use source::{loader::SourceResolver, map::SourceMap};
 
-use crate::general::path::MPath;
+use crate::general::{module::file_system::FileSystemLayout, path::MPath};
 
-pub struct ModuleResolver {}
+pub mod file_system;
+
+#[derive(Debug, Default)]
+pub struct ModuleResolver {
+    layout: FileSystemLayout,
+}
+
+impl ModuleResolver {}
 
 impl SourceResolver for ModuleResolver {
     type Location = PathBuf;

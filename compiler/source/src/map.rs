@@ -65,6 +65,32 @@ impl SourceMap {
         id
     }
 
+    pub fn source_location<T, E>(
+        &self,
+        id: SourceId,
+        root: impl FnOnce(&str) -> Result<T, E>,
+        source: impl FnOnce(T, &str, bool) -> Result<T, E>,
+    ) -> Result<T, E> {
+        match self.get_file_name(id) {
+            FileName::Root(index) => root(self.get_root_name(*index)),
+            FileName::Source(region) => {
+                let parent = self.source_location(region.source, root, source)?;
+
+                let is_root = matches!(self.get_file_name(region.source), FileName::Root(_));
+                
+                todo!()
+            }
+        }
+    }
+
+    fn get_root_name(&self, index: usize) -> &str {
+        &self.root_names[index]
+    }
+
+    fn get_file_name(&self, id: SourceId) -> &FileName {
+        &self.files[&id].name
+    }
+
     pub fn get_source(&self, id: SourceId) -> &str {
         &self.files[&id].source
     }

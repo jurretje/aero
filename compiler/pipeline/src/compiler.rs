@@ -1,7 +1,8 @@
+use serde::{Deserialize, Serialize};
 use source::map::{SourceId, SourceMap};
 use syntax::{parser::ParseCosts, theme::ThemeName};
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CompilerOptions {
     pub parse_costs: ParseCosts,
     pub theme: ThemeName,

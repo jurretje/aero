@@ -6,7 +6,7 @@ use axum::{
     http::StatusCode,
     routing::{get, post},
 };
-use pipeline::{Compiler, CompilerOptions, StylizedToken};
+use pipeline::{StylizedToken, compiler::{Compiler, CompilerOptions}};
 use serde::{Deserialize, Serialize};
 use syntax::{graph::GrammarGraph, node::Node, theme::Theme};
 use tokio::sync::RwLock;

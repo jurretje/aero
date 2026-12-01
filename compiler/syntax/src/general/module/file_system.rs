@@ -15,6 +15,7 @@ impl SourceProvider for SystemFileProvider {
     }
 }
 
+#[derive(Debug)]
 pub struct FileSystemLayout {
     pub extension: &'static str,
     pub module_file_name: &'static str,
