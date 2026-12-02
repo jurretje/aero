@@ -11,17 +11,19 @@ pub struct Region {
     pub span: Span,
 }
 
+#[derive(Debug)]
 pub enum FileName {
     Root(usize),
     Source(Region),
 }
 
+#[derive(Debug)]
 pub struct SourceFile {
     pub name: FileName,
     source: String,
 }
 
-#[derive(Default)]
+#[derive(Default, Debug)]
 pub struct SourceMap {
     root_names: Vec<String>,
     files: HashMap<SourceId, SourceFile>,
@@ -69,18 +71,26 @@ impl SourceMap {
         &self,
         id: SourceId,
         root: impl FnOnce(&str) -> Result<T, E>,
-        source: impl FnOnce(T, &str, bool) -> Result<T, E>,
+        mut source: impl FnMut(T, &str, bool) -> Result<T, E>,
     ) -> Result<T, E> {
-        match self.get_file_name(id) {
-            FileName::Root(index) => root(self.get_root_name(*index)),
-            FileName::Source(region) => {
-                let parent = self.source_location(region.source, root, source)?;
+        fn inner<T, E>(
+            this: &SourceMap,
+            id: SourceId,
+            root: impl FnOnce(&str) -> Result<T, E>,
+            source: &mut impl FnMut(T, &str, bool) -> Result<T, E>,
+        ) -> Result<T, E> {
+            match this.get_file_name(id) {
+                FileName::Root(index) => root(this.get_root_name(*index)),
+                FileName::Source(region) => {
+                    let parent = inner(this, region.source, root, source)?;
 
-                let is_root = matches!(self.get_file_name(region.source), FileName::Root(_));
-                
-                todo!()
+                    let is_root = matches!(this.get_file_name(region.source), FileName::Root(_));
+
+                    source(parent, this.get_text(*region), is_root)
+                }
             }
         }
+        inner(self, id, root, &mut source)
     }
 
     fn get_root_name(&self, index: usize) -> &str {

@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
-use crate::general::path::MPath;
+use crate::general::module::path::ModulePath;
 
 #[derive(Debug, Clone)]
 pub struct Annotation {
-    pub path: MPath,
+    pub path: ModulePath,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

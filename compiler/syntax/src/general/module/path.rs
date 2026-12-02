@@ -1,6 +1,6 @@
 use source::map::Region;
 
 #[derive(Debug, Clone)]
-pub struct MPath {
+pub struct ModulePath {
     pub segments: Vec<Region>,
 }

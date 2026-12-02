@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use source::loader::SourceProvider;
 
 pub struct SystemFileProvider {
-    pub root: PathBuf,
+    pub base: PathBuf,
 }
 
 impl SourceProvider for SystemFileProvider {
@@ -11,7 +11,7 @@ impl SourceProvider for SystemFileProvider {
     type Error = std::io::Error;
 
     fn load(&mut self, request: &Self::Location) -> Result<String, Self::Error> {
-        std::fs::read_to_string(self.root.join(request))
+        std::fs::read_to_string(self.base.join(request))
     }
 }
 
