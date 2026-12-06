@@ -33,6 +33,14 @@ pub struct ParseCost {
     cost: usize,
 }
 
+pub struct ParseCandidate {
+    pub state: ParseState,
+    pub cost: ParseCost,
+    pub action: ParseAction,
+}
+
+pub struct ParseAction;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseState {
     pub stack: ReturnStack,
@@ -64,7 +72,7 @@ impl Parser {
         todo!()
     }
 
-    pub fn parse(&mut self, sources: &mut SourceMap) -> ParseResult {
+    pub fn parse(&mut self, sources: &mut SourceMap, id: SourceId) -> ParseResult {
         todo!()
     }
 
@@ -107,7 +115,7 @@ impl Parser {
                     },
                 ));
             }
-            Literal::Source(text_ref) => sources.get_text(*text_ref),
+            Literal::Source(region) => sources.get_text(*region),
         };
 
         let remaining = source.get(position.offset..)?;

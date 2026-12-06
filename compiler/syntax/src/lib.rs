@@ -4,6 +4,7 @@ pub mod bootstrap;
 pub mod extension;
 pub mod grammar;
 pub mod parser;
+pub mod recognition;
 pub mod resolver;
 pub mod rules;
 pub mod theme;

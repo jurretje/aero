@@ -1,4 +1,4 @@
-use source::{map::Region, module::path::ModulePath};
+use source::module::path::ModulePath;
 
 use crate::tree::SyntaxTree;
 
