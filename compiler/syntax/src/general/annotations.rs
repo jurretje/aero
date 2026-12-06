@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::general::module::path::ModulePath;
+use source::module::path::ModulePath;
 
 #[derive(Debug, Clone)]
 pub struct Annotation {

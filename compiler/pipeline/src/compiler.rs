@@ -1,5 +1,8 @@
 use serde::{Deserialize, Serialize};
-use source::map::{SourceId, SourceMap};
+use source::{
+    provider::SourceProvider,
+    map::{SourceId, SourceMap},
+};
 use syntax::{parser::ParseCosts, theme::ThemeName};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -32,7 +35,12 @@ impl Compiler {
         }
     }
 
-    pub fn compile(&mut self, sources: &mut SourceMap, roots: &[SourceId]) -> () {
+    pub fn compile(
+        &mut self,
+        provider: impl SourceProvider,
+        sources: &mut SourceMap,
+        roots: &[SourceId],
+    ) -> () {
         ()
     }
 }

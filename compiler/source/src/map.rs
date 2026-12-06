@@ -1,6 +1,10 @@
 use std::collections::HashMap;
 
-use crate::span::Span;
+use crate::{
+    module::path::ModulePathView,
+    provider::{ProvideError, SourceProvider},
+    span::Span,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SourceId(pub usize);
@@ -12,21 +16,21 @@ pub struct Region {
 }
 
 #[derive(Debug)]
-pub enum FileName {
+pub enum SourceName {
     Root(usize),
     Source(Region),
 }
 
 #[derive(Debug)]
-pub struct SourceFile {
-    pub name: FileName,
+pub struct Source {
+    pub name: SourceName,
     source: String,
 }
 
 #[derive(Default, Debug)]
 pub struct SourceMap {
     root_names: Vec<String>,
-    files: HashMap<SourceId, SourceFile>,
+    files: HashMap<SourceId, Source>,
 }
 
 impl SourceMap {
@@ -34,15 +38,61 @@ impl SourceMap {
         Self::default()
     }
 
-    pub fn insert_root(&mut self, name: String, source: String) -> SourceId {
+    pub fn load_root<P>(&mut self, provider: &P, name: String) -> Result<SourceId, ProvideError<P>>
+    where
+        P: SourceProvider,
+    {
         let index = self.root_names.len();
         self.root_names.push(name);
 
+        let root_name = self.root_names[index].as_str();
+
+        let source = match self.load(provider, root_name) {
+            Ok(source) => source,
+            Err(error) => {
+                self.root_names.pop();
+                return Err(error);
+            }
+        };
+
+        Ok(self.insert_root(index, source))
+    }
+
+    pub fn load_source<P>(
+        &mut self,
+        provider: &P,
+        module: &impl ModulePathView,
+        origin: Region,
+    ) -> Result<SourceId, ProvideError<P>>
+    where
+        P: SourceProvider,
+    {
+        let source = self.load(provider, module)?;
+
+        Ok(self.insert_source(origin, source))
+    }
+
+    fn load<'a, P>(
+        &self,
+        provider: &P,
+        module: &'a (impl ModulePathView + ?Sized),
+    ) -> Result<String, ProvideError<P>>
+    where
+        P: SourceProvider,
+    {
+        let location = provider
+            .resolve(self, module)
+            .map_err(ProvideError::Resolve)?;
+
+        provider.load(&location).map_err(ProvideError::Load)
+    }
+
+    fn insert_root(&mut self, index: usize, source: String) -> SourceId {
         let id = SourceId(self.files.len());
         self.files.insert(
             id,
-            SourceFile {
-                name: FileName::Root(index),
+            Source {
+                name: SourceName::Root(index),
                 source,
             },
         );
@@ -50,16 +100,13 @@ impl SourceMap {
         id
     }
 
-    pub fn insert_source(&mut self, parent: SourceId, span: Span, source: String) -> SourceId {
+    fn insert_source(&mut self, region: Region, source: String) -> SourceId {
         let id = SourceId(self.files.len());
 
         self.files.insert(
             id,
-            SourceFile {
-                name: FileName::Source(Region {
-                    source: parent,
-                    span,
-                }),
+            Source {
+                name: SourceName::Source(region),
                 source,
             },
         );
@@ -80,11 +127,11 @@ impl SourceMap {
             source: &mut impl FnMut(T, &str, bool) -> Result<T, E>,
         ) -> Result<T, E> {
             match this.get_file_name(id) {
-                FileName::Root(index) => root(this.get_root_name(*index)),
-                FileName::Source(region) => {
+                SourceName::Root(index) => root(this.get_root_name(*index)),
+                SourceName::Source(region) => {
                     let parent = inner(this, region.source, root, source)?;
 
-                    let is_root = matches!(this.get_file_name(region.source), FileName::Root(_));
+                    let is_root = matches!(this.get_file_name(region.source), SourceName::Root(_));
 
                     source(parent, this.get_text(*region), is_root)
                 }
@@ -97,7 +144,7 @@ impl SourceMap {
         &self.root_names[index]
     }
 
-    fn get_file_name(&self, id: SourceId) -> &FileName {
+    pub fn get_file_name(&self, id: SourceId) -> &SourceName {
         &self.files[&id].name
     }
 
