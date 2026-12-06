@@ -1,4 +1,4 @@
-use crate::general::rules::RuleRegistry;
+use crate::rules::RuleRegistry;
 
 pub fn bootstrap() -> Option<RuleRegistry> {
     let mut reg = RuleRegistry::default();
@@ -17,6 +17,21 @@ pub fn bootstrap() -> Option<RuleRegistry> {
             ])),
         ]))
     })?;
+
+    // ANNOTATION := "#[" MODULE_PATH "]"
+    let annotation = reg.declare_builtin("attribute");
+    reg.define_builtin(annotation, |r| {
+        Some(r.seq([
+            r.ref_builtin("delimiter_hash")?,
+            r.ref_builtin("delimiter_open_bracket")?,
+            r.ref_rule(module_path),
+            r.ref_builtin("delimiter_close_bracket")?,
+        ]))
+    })?;
+
+    // ANNOTATIONS := ANNOTATION*
+    let annotations = reg.declare_builtin("annotations");
+    reg.define_builtin(annotations, |r| Some(r.star(r.ref_rule(annotation))))?;
 
     // MODULE := "mod" MODULE_PATH
     let module = reg.declare_builtin("mod");
@@ -234,7 +249,7 @@ fn define_lexical(reg: &mut RuleRegistry) -> Option<()> {
 }
 
 fn define_tokens(reg: &mut RuleRegistry) -> Option<()> {
-    const TOKENS: [(&str, &str); 25] = [
+    const TOKENS: [(&str, &str); 28] = [
         ("delimiter_pipe", "|"),
         ("delimiter_colon", ":"),
         ("delimiter_comma", ","),
@@ -244,6 +259,9 @@ fn define_tokens(reg: &mut RuleRegistry) -> Option<()> {
         ("delimiter_close_paren", ")"),
         ("delimiter_open_brace", "{"),
         ("delimiter_close_brace", "}"),
+        ("delimiter_open_bracket", "["),
+        ("delimiter_close_bracket", "]"),
+        ("delimiter_hash", "#"),
         ("delimiter_assign", ":="),
         ("delimiter_arrow", "->"),
         ("delimiter_fat_arrow", "=>"),

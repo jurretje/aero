@@ -5,7 +5,7 @@ use source::{
     span::Span,
 };
 
-use crate::general::{
+use crate::{
     extension::ExtensionId,
     grammar::{CompiledGrammar, GraphNodeId},
     rules::Literal,

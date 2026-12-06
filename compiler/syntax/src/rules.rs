@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use source::map::Region;
 
-use crate::general::annotations::Annotation;
+use crate::annotations::AnnotationId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ExprId(pub usize);
@@ -36,7 +36,7 @@ pub struct RuleId(pub usize);
 #[derive(Debug, Clone)]
 pub struct Rule {
     pub expression: ExprId,
-    pub attributes: Vec<Annotation>,
+    pub annotations: Vec<AnnotationId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -86,7 +86,7 @@ impl RuleRegistry {
             id,
             Rule {
                 expression,
-                attributes: Vec::new(),
+                annotations: Vec::new(),
             },
         );
         Some(id)

@@ -1,7 +1,4 @@
-use crate::{
-    map::{SourceMap, SourceName},
-    module::path::ModulePathView,
-};
+use crate::{map::SourceMap, module::path::ModulePathView};
 
 #[derive(Debug)]
 pub enum ProvideError<P: SourceProvider> {

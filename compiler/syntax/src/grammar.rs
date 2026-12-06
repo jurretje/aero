@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::general::{
+use crate::{
     extension::{ExtensionId, ExtensionRegistry, GlobalRuleId, SyntaxExtension},
     rules::{Expr, ExprId, Literal, RuleRegistry},
 };

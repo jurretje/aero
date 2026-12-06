@@ -144,7 +144,7 @@ impl SourceMap {
         &self.root_names[index]
     }
 
-    pub fn get_file_name(&self, id: SourceId) -> &SourceName {
+    fn get_file_name(&self, id: SourceId) -> &SourceName {
         &self.files[&id].name
     }
 

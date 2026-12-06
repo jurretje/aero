@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::general::{
+use crate::{
     grammar::GrammarGraph,
     rules::{Rule, RuleId, RuleName, RuleRegistry},
 };

@@ -6,9 +6,9 @@ use axum::{
     http::StatusCode,
     routing::{get, post},
 };
-use pipeline::{StylizedToken, compiler::{Compiler, CompilerOptions}};
+use pipeline::compiler::{Compiler, CompilerOptions};
 use serde::{Deserialize, Serialize};
-use syntax::{graph::GrammarGraph, node::Node, theme::Theme};
+use syntax::theme::Theme;
 use tokio::sync::RwLock;
 use tower_http::services::ServeDir;
 
@@ -112,9 +112,6 @@ struct AnalysisRequest {
 #[derive(Debug, Serialize)]
 struct AnalysisResponse {
     success: bool,
-    tokens: Vec<StylizedToken>,
-    ast: Option<Node>,
-    grammar_graph: Option<GrammarGraph>,
 }
 
 async fn analyze_code(
