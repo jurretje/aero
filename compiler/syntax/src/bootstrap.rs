@@ -19,6 +19,16 @@ pub fn bootstrap() -> Option<RuleRegistry> {
         ]))
     })?;
 
+    // MODULE := "mod" MODULE_PATH
+    let module = reg.declare_builtin("mod");
+    reg.define_builtin(module, |r| {
+        Some(r.seq([
+            r.ref_builtin("keyword_mod")?,
+            r.ref_builtin("required_whitespace")?,
+            r.ref_rule(module_path),
+        ]))
+    })?;
+
     // ANNOTATION := "#[" MODULE_PATH "]"
     let annotation = reg.declare_builtin("annotation");
     reg.define_builtin(annotation, |r| {
@@ -26,19 +36,13 @@ pub fn bootstrap() -> Option<RuleRegistry> {
             r.ref_builtin("delimiter_hash")?,
             r.ref_builtin("delimiter_open_bracket")?,
             r.ref_rule(module_path),
-            r.ref_builtin("delimiter_close_bracket")?,
+            r.ref_builtin("delimiter_close_bracket")?, 
         ]))
     })?;
 
     // ANNOTATIONS := ANNOTATION*
     let annotations = reg.declare_builtin("annotations");
     reg.define_builtin(annotations, |r| Some(r.star(r.ref_rule(annotation))))?;
-
-    // MODULE := "mod" MODULE_PATH
-    let module = reg.declare_builtin("mod");
-    reg.define_builtin(module, |r| {
-        Some(r.seq([r.string("mod"), r.ref_rule(module_path)]))
-    })?;
 
     // QUALIFIED_IDENT := MODULE_PATH "." IDENT
     let qualified_ident = reg.declare_builtin("qualified_ident");
@@ -191,6 +195,7 @@ pub fn bootstrap() -> Option<RuleRegistry> {
     reg.define_builtin(constant, |r| {
         Some(r.seq([
             r.ref_builtin("keyword_def")?,
+            r.ref_builtin("required_whitespace")?,
             r.ref_rule(qualified_ident),
             r.ref_rule(params),
             r.ref_rule(type_spec),
@@ -271,7 +276,10 @@ fn define_lexical(reg: &mut RuleRegistry) -> Option<()> {
 
     let identifier = reg.declare_builtin("token_ident");
     reg.define_builtin(identifier, |r| {
-        Some(r.plus(r.alt([r.ref_rule(alphabetic), r.literal('_')])))
+        Some(r.seq([
+            r.ref_builtin("whitespaces")?,
+            r.plus(r.alt([r.ref_rule(alphabetic), r.literal('_')])),
+        ]))
     })?;
 
     Some(())
@@ -295,18 +303,18 @@ fn define_tokens(reg: &mut RuleRegistry) -> Option<()> {
         ("delimiter_arrow", "->"),
         ("delimiter_fat_arrow", "=>"),
         ("delimiter_square", "::"),
-        ("keyword_fn", " fn"),
-        ("keyword_forall", " forall"),
-        ("keyword_mod", " mod"),
-        ("keyword_ind", " ind"),
-        ("keyword_def", " def"),
-        ("keyword_elim", " elim"),
-        ("keyword_self", " Self"),
-        ("keyword_prop", " Prop"),
-        ("keyword_sort", " Sort"),
-        ("keyword_max", " max"),
-        ("keyword_succ", " succ"),
-        ("keyword_zero", " zero"),
+        ("keyword_fn", "fn"),
+        ("keyword_forall", "forall"),
+        ("keyword_mod", "mod"),
+        ("keyword_ind", "ind"),
+        ("keyword_def", "def"),
+        ("keyword_elim", "elim"),
+        ("keyword_self", "Self"),
+        ("keyword_prop", "Prop"),
+        ("keyword_sort", "Sort"),
+        ("keyword_max", "max"),
+        ("keyword_succ", "succ"),
+        ("keyword_zero", "zero"),
     ];
 
     for (name, literal) in TOKENS {

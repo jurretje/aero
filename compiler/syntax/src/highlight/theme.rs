@@ -1,6 +1,4 @@
-use serde::{Deserialize, Serialize};
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Color {
     pub r: u8,
     pub g: u8,
@@ -17,7 +15,7 @@ impl Color {
     }
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy)]
 pub enum Style {
     Keyword,
     Builtin,
@@ -26,13 +24,13 @@ pub enum Style {
     Punctuation,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ThemeName {
     #[default]
     Feather,
     Monokai,
     TokyoNight,
-}   
+}
 
 impl ThemeName {
     pub fn build(self) -> Theme {
@@ -44,7 +42,10 @@ impl ThemeName {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct SyntaxClass;
+
+#[derive(Debug, Clone)]
 pub struct Theme {
     pub keyword: Color,
     pub type_name: Color,
