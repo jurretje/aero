@@ -14,14 +14,19 @@ pub enum Literal {
 }
 
 #[derive(Debug, Clone)]
+pub enum Symbol<L, R> {
+    Literal(L),
+    Reference(R),
+}
+
+#[derive(Debug, Clone)]
 pub enum Expr {
-    Literal(Literal),
+    Symbol(Symbol<Literal, RuleRef>),
     Seq(Vec<ExprId>),
     Alt(Vec<ExprId>),
     Opt(ExprId),
     Star(ExprId),
     Plus(ExprId),
-    Ref(RuleRef),
 }
 
 #[derive(Debug, Clone)]
@@ -100,36 +105,35 @@ impl RuleRegistry {
 }
 
 pub enum ExprBuilder {
-    Literal(Literal),
+    Symbol(Symbol<Literal, RuleRef>),
     Seq(Vec<ExprBuilder>),
     Alt(Vec<ExprBuilder>),
     Opt(Box<ExprBuilder>),
     Star(Box<ExprBuilder>),
     Plus(Box<ExprBuilder>),
-    Ref(RuleRef),
 }
 
 impl RuleRegistry {
     pub fn ref_rule(&self, rule: RuleId) -> ExprBuilder {
-        ExprBuilder::Ref(RuleRef::Local(rule))
+        ExprBuilder::Symbol(Symbol::Reference(RuleRef::Local(rule)))
     }
 
     pub fn ref_builtin(&self, name: &'static str) -> Option<ExprBuilder> {
-        Some(ExprBuilder::Ref(RuleRef::Local(
+        Some(ExprBuilder::Symbol(Symbol::Reference(RuleRef::Local(
             *self.names.get(&RuleName::Bootstrap(name))?,
-        )))
+        ))))
     }
 
     pub fn string(&self, s: &'static str) -> ExprBuilder {
         ExprBuilder::Seq(
             s.chars()
-                .map(|c| ExprBuilder::Literal(Literal::Bootstrap(c)))
+                .map(|c| ExprBuilder::Symbol(Symbol::Literal(Literal::Bootstrap(c))))
                 .collect(),
         )
     }
 
     pub fn literal(&self, c: char) -> ExprBuilder {
-        ExprBuilder::Literal(Literal::Bootstrap(c))
+        ExprBuilder::Symbol(Symbol::Literal(Literal::Bootstrap(c)))
     }
 
     pub fn alt(&self, expressions: impl IntoIterator<Item = ExprBuilder>) -> ExprBuilder {
@@ -154,7 +158,6 @@ impl RuleRegistry {
 
     pub fn compile(&mut self, builder: ExprBuilder) -> ExprId {
         let expr = match builder {
-            ExprBuilder::Literal(literal) => Expr::Literal(literal),
             ExprBuilder::Seq(items) => {
                 Expr::Seq(items.into_iter().map(|item| self.compile(item)).collect())
             }
@@ -164,7 +167,7 @@ impl RuleRegistry {
             ExprBuilder::Opt(item) => Expr::Opt(self.compile(*item)),
             ExprBuilder::Star(item) => Expr::Star(self.compile(*item)),
             ExprBuilder::Plus(item) => Expr::Plus(self.compile(*item)),
-            ExprBuilder::Ref(rule) => Expr::Ref(rule),
+            ExprBuilder::Symbol(symbol) => Expr::Symbol(symbol),
         };
         self.add_expr(expr)
     }
@@ -224,16 +227,18 @@ impl RuleRegistry {
     fn format_expr(&self, id: ExprId, parent_precedence: u8) -> String {
         let ExprId(index) = id;
         let (precedence, result) = match &self.exprs[index] {
-            Expr::Literal(Literal::Bootstrap(c)) => (4, format!("{:?}", c.to_string())),
-            Expr::Literal(Literal::Source(source)) => (4, format!("<source:{:?}>", source)),
-            Expr::Ref(rule_ref) => (4, self.format_rule_ref(rule_ref)),
+            Expr::Symbol(Symbol::Literal(l)) => match l {
+                Literal::Bootstrap(c) => (4, format!("{:?}", c.to_string())),
+                Literal::Source(source) => (4, format!("<source:{:?}>", source)),
+            },
+            Expr::Symbol(Symbol::Reference(rule_ref)) => (4, self.format_rule_ref(rule_ref)),
             Expr::Seq(items) => {
                 let mut parts = Vec::new();
                 let mut literal = String::new();
 
                 for &ExprId(item) in items {
                     match &self.exprs[item] {
-                        Expr::Literal(Literal::Bootstrap(c)) => {
+                        Expr::Symbol(Symbol::Literal(Literal::Bootstrap(c))) => {
                             literal.push(*c);
                         }
                         _ => {

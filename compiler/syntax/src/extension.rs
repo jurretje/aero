@@ -1,9 +1,6 @@
 use std::collections::HashMap;
 
-use crate::{
-    grammar::GrammarGraph,
-    rules::{Rule, RuleId, RuleName, RuleRegistry},
-};
+use crate::grammar::{graph::GrammarGraph, rule::{Rule, RuleId, RuleName, RuleRegistry}};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ExtensionId(pub usize);

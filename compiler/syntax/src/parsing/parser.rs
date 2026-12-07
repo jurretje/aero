@@ -7,8 +7,7 @@ use source::{
 
 use crate::{
     extension::ExtensionId,
-    grammar::{CompiledGrammar, GraphNodeId},
-    rules::Literal,
+    grammar::{compiler::CompiledGrammar, graph::GraphNodeId, rule::Literal},
 };
 
 pub struct ParseResult;
@@ -74,17 +73,6 @@ impl Parser {
 
     pub fn parse(&mut self, sources: &mut SourceMap, id: SourceId) -> ParseResult {
         todo!()
-    }
-
-    fn successors(
-        &self,
-        grammar: &CompiledGrammar,
-        sources: &SourceMap,
-        state: &ParseState,
-    ) -> Vec<(ParseState, ParseCost)> {
-        let mut result = Vec::new();
-
-        result
     }
 
     fn match_literal(

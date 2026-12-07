@@ -2,32 +2,11 @@ use std::collections::HashMap;
 
 use crate::{
     extension::{ExtensionId, ExtensionRegistry, GlobalRuleId, SyntaxExtension},
-    rules::{Expr, ExprId, Literal, RuleRegistry},
+    grammar::{
+        graph::{GrammarGraph, GraphNodeId, GraphTransition},
+        rule::{Expr, ExprId, RuleRegistry, Symbol},
+    },
 };
-
-#[derive(Debug, Default)]
-pub struct GrammarGraph {
-    pub transitions: HashMap<GraphNodeId, Vec<GraphTransition>>,
-}
-
-#[derive(Debug, PartialEq, Eq, Clone, Copy, Hash)]
-pub struct GraphNodeId(pub usize);
-
-#[derive(Debug)]
-pub enum GraphTransition {
-    Epsilon {
-        target: GraphNodeId,
-    },
-    Match {
-        target: GraphNodeId,
-        literal: Literal,
-    },
-    Call {
-        target: GraphNodeId,
-        rule: GlobalRuleId,
-    },
-    Return,
-}
 
 pub struct CompiledGrammar {
     pub graphs: HashMap<ExtensionId, GrammarGraph>,
@@ -137,16 +116,6 @@ impl GrammarCompiler {
     ) -> Result<(), ()> {
         let Fragment { start, end } = fragment;
         match rr.get_expr(id).ok_or(())? {
-            // TODO
-            Expr::Literal(literal) => {
-                self.add_transition(
-                    start,
-                    GraphTransition::Match {
-                        target: end,
-                        literal: literal.clone(),
-                    },
-                );
-            }
             Expr::Seq(items) => {
                 let mut current = start;
                 let mut items = items.iter().peekable();
@@ -186,7 +155,16 @@ impl GrammarCompiler {
                 self.compile_plus(rr, *item, fragment)?;
             }
             Expr::Plus(item) => self.compile_plus(rr, *item, fragment)?,
-            Expr::Ref(_) => todo!(),
+            Expr::Symbol(s) => match s {
+                Symbol::Literal(literal) => self.add_transition(
+                    start,
+                    GraphTransition::Match {
+                        target: end,
+                        literal: literal.clone(),
+                    },
+                ),
+                Symbol::Reference(_) => todo!(),
+            },
         }
 
         Ok(())

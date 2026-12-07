@@ -1,6 +1,6 @@
 use source::span::Spanned;
 
-use crate::{extension::GlobalRuleId, rules::Literal};
+use crate::{extension::GlobalRuleId, grammar::rule::Literal};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SyntaxNodeId(pub usize);

@@ -1,8 +1,9 @@
-use crate::rules::RuleRegistry;
+use crate::grammar::rule::RuleRegistry;
 
 pub fn bootstrap() -> Option<RuleRegistry> {
     let mut reg = RuleRegistry::default();
 
+    define_whitespace(&mut reg)?;
     define_lexical(&mut reg)?;
     define_tokens(&mut reg)?;
 
@@ -19,7 +20,7 @@ pub fn bootstrap() -> Option<RuleRegistry> {
     })?;
 
     // ANNOTATION := "#[" MODULE_PATH "]"
-    let annotation = reg.declare_builtin("attribute");
+    let annotation = reg.declare_builtin("annotation");
     reg.define_builtin(annotation, |r| {
         Some(r.seq([
             r.ref_builtin("delimiter_hash")?,
@@ -224,13 +225,41 @@ pub fn bootstrap() -> Option<RuleRegistry> {
         ]))
     })?;
 
-    // ENV := (MODULE | IND | CONST)*
-    let env = reg.declare_builtin("env");
-    reg.define_builtin(env, |r| {
-        Some(r.star(r.alt([r.ref_rule(module), r.ref_rule(ind), r.ref_rule(constant)])))
+    let declaration = reg.declare_builtin("declaration");
+    reg.define_builtin(declaration, |r| {
+        Some(r.seq([
+            r.ref_rule(annotations),
+            r.alt([r.ref_rule(module), r.ref_rule(ind), r.ref_rule(constant)]),
+        ]))
     })?;
 
+    // ENV := (MODULE | IND | CONST)*
+    let env = reg.declare_builtin("env");
+    reg.define_builtin(env, |r| Some(r.star(r.ref_rule(declaration))))?;
+
     Some(reg)
+}
+
+fn define_whitespace(reg: &mut RuleRegistry) -> Option<()> {
+    let whitespace = reg.declare_builtin("whitespace");
+    reg.define_builtin(whitespace, |r| {
+        Some(r.alt([
+            r.literal(' '),
+            r.literal('\t'),
+            r.literal('\n'),
+            r.literal('\r'),
+        ]))
+    })?;
+
+    let whitespaces = reg.declare_builtin("whitespaces");
+    reg.define_builtin(whitespaces, |r| Some(r.star(r.ref_rule(whitespace))))?;
+
+    let required_whitespace = reg.declare_builtin("required_whitespace");
+    reg.define_builtin(required_whitespace, |r| {
+        Some(r.plus(r.ref_rule(whitespace)))
+    })?;
+
+    Some(())
 }
 
 fn define_lexical(reg: &mut RuleRegistry) -> Option<()> {

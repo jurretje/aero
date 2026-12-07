@@ -3,7 +3,7 @@ use source::{
     map::{SourceId, SourceMap},
     provider::SourceProvider,
 };
-use syntax::theme::ThemeName;
+use syntax::highlight::theme::ThemeName;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CompilerOptions {
