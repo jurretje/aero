@@ -83,7 +83,7 @@ impl Parser {
         let source = sources.get_source(position.source);
 
         let expected = match literal {
-            Literal::Bootstrap(c) => {
+            Literal::Fundamental(c) => {
                 let actual = source.get(position.offset..)?;
                 let ch = actual.chars().next()?;
                 if ch != *c {
@@ -103,7 +103,7 @@ impl Parser {
                     },
                 ));
             }
-            Literal::Source(region) => sources.get_text(*region),
+            Literal::Derived(region) => sources.get_text(*region),
         };
 
         let remaining = source.get(position.offset..)?;

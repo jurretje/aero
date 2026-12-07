@@ -1,14 +1,23 @@
 use std::collections::HashMap;
 
-use crate::grammar::{graph::GrammarGraph, rule::{Rule, RuleId, RuleName, RuleRegistry}};
+use crate::grammar::{
+    graph::GrammarGraph,
+    rule::{Rule, RuleId, RuleName, RuleRegistry},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ExtensionId(pub usize);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct GlobalRuleId {
-    pub extension: ExtensionId,
-    pub rule: RuleId,
+    extension: ExtensionId,
+    rule: RuleId,
+}
+
+impl GlobalRuleId {
+    pub fn new(extension: ExtensionId, rule: RuleId) -> Self {
+        Self { extension, rule }
+    }
 }
 
 pub trait RuleResolver {

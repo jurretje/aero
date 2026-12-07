@@ -6,7 +6,7 @@ use crate::{
     extension::{ExtensionId, ExtensionRegistry, GlobalRuleId, SyntaxExtension},
     grammar::{
         graph::{GrammarGraph, GraphNodeId, GraphTransition},
-        rule::{Expr, ExprId, RuleRegistry},
+        rule::{Expr, ExprId, RuleRef, RuleRegistry},
     },
 };
 
@@ -65,16 +65,8 @@ impl GrammarCompiler {
             let fragment = self.new_fragment();
             let Fragment { start, end } = fragment;
 
-            entries.insert(
-                GlobalRuleId {
-                    extension: id,
-                    rule: rule_id,
-                },
-                start,
-            );
-
+            entries.insert(GlobalRuleId::new(id, rule_id), start);
             self.add_transition(end, GraphTransition::Return);
-
             self.compile_expr(&extension.get_registry(), rule.expression, fragment)?;
         }
 
@@ -112,12 +104,12 @@ impl GrammarCompiler {
 
     fn compile_expr(
         &mut self,
-        rr: &RuleRegistry,
+        registry: &RuleRegistry,
         id: ExprId,
         fragment: Fragment,
     ) -> Result<(), ()> {
         let Fragment { start, end } = fragment;
-        match rr.get_expr(id).ok_or(())? {
+        match registry.get_expr(id).ok_or(())? {
             Expr::Seq(items) => {
                 let mut current = start;
                 let mut items = items.iter().peekable();
@@ -130,7 +122,7 @@ impl GrammarCompiler {
                     };
 
                     self.compile_expr(
-                        rr,
+                        registry,
                         *item,
                         Fragment {
                             start: current,
@@ -147,16 +139,16 @@ impl GrammarCompiler {
             Expr::Alt(items) => {
                 for item in items {
                     let branch = self.new_fragment();
-                    self.compile_expr(rr, *item, branch)?;
+                    self.compile_expr(registry, *item, branch)?;
                     self.embed(fragment, branch);
                 }
             }
-            Expr::Opt(item) => self.compile_optional(rr, *item, fragment)?,
+            Expr::Opt(item) => self.compile_optional(registry, *item, fragment)?,
             Expr::Star(item) => {
-                self.compile_optional(rr, *item, fragment)?;
-                self.compile_plus(rr, *item, fragment)?;
+                self.compile_optional(registry, *item, fragment)?;
+                self.compile_plus(registry, *item, fragment)?;
             }
-            Expr::Plus(item) => self.compile_plus(rr, *item, fragment)?,
+            Expr::Plus(item) => self.compile_plus(registry, *item, fragment)?,
             Expr::Symbol(s) => match s {
                 Origin::Fundamental(literal) => self.add_transition(
                     start,
@@ -165,7 +157,14 @@ impl GrammarCompiler {
                         literal: literal.clone(),
                     },
                 ),
-                Origin::Derived(_) => todo!(),
+                Origin::Derived(rr) => {
+                    let rule = match rr {
+                        RuleRef::Local(id) => GlobalRuleId::new(self.current_extension, *id),
+                        RuleRef::External(name) => todo!(),
+                    };
+
+                    self.add_transition(start, GraphTransition::Call { target: end, rule });
+                }
             },
         }
 
