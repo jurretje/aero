@@ -1,7 +1,6 @@
-use std::collections::HashMap;
-
 use crate::{
     module::path::ModulePathView,
+    origin::Origin,
     provider::{ProvideError, SourceProvider},
     span::Span,
 };
@@ -15,11 +14,7 @@ pub struct Region {
     pub span: Span,
 }
 
-#[derive(Debug)]
-pub enum SourceName {
-    Root(usize),
-    Source(Region),
-}
+pub type SourceName = Origin<usize, Region>;
 
 #[derive(Debug)]
 pub struct Source {
@@ -30,7 +25,7 @@ pub struct Source {
 #[derive(Default, Debug)]
 pub struct SourceMap {
     root_names: Vec<String>,
-    files: HashMap<SourceId, Source>,
+    sources: Vec<Source>,
 }
 
 impl SourceMap {
@@ -38,10 +33,11 @@ impl SourceMap {
         Self::default()
     }
 
-    pub fn load_root<P>(&mut self, provider: &P, name: String) -> Result<SourceId, ProvideError<P>>
-    where
-        P: SourceProvider,
-    {
+    pub fn load_root<P: SourceProvider>(
+        &mut self,
+        provider: &P,
+        name: String,
+    ) -> Result<SourceId, ProvideError<P>> {
         let index = self.root_names.len();
         self.root_names.push(name);
 
@@ -55,21 +51,18 @@ impl SourceMap {
             }
         };
 
-        Ok(self.insert_root(index, source))
+        Ok(self.insert(SourceName::Fundamental(index), source))
     }
 
-    pub fn load_source<P>(
+    pub fn load_source<P: SourceProvider>(
         &mut self,
         provider: &P,
         module: &impl ModulePathView,
         origin: Region,
-    ) -> Result<SourceId, ProvideError<P>>
-    where
-        P: SourceProvider,
-    {
+    ) -> Result<SourceId, ProvideError<P>> {
         let source = self.load(provider, module)?;
 
-        Ok(self.insert_source(origin, source))
+        Ok(self.insert(SourceName::Derived(origin), source))
     }
 
     fn load<'a, P>(
@@ -87,30 +80,9 @@ impl SourceMap {
         provider.load(&location).map_err(ProvideError::Load)
     }
 
-    fn insert_root(&mut self, index: usize, source: String) -> SourceId {
-        let id = SourceId(self.files.len());
-        self.files.insert(
-            id,
-            Source {
-                name: SourceName::Root(index),
-                source,
-            },
-        );
-
-        id
-    }
-
-    fn insert_source(&mut self, region: Region, source: String) -> SourceId {
-        let id = SourceId(self.files.len());
-
-        self.files.insert(
-            id,
-            Source {
-                name: SourceName::Source(region),
-                source,
-            },
-        );
-
+    fn insert(&mut self, name: SourceName, source: String) -> SourceId {
+        let id = SourceId(self.sources.len());
+        self.sources.push(Source { name, source });
         id
     }
 
@@ -127,11 +99,12 @@ impl SourceMap {
             source: &mut impl FnMut(T, &str, bool) -> Result<T, E>,
         ) -> Result<T, E> {
             match this.get_file_name(id) {
-                SourceName::Root(index) => root(this.get_root_name(*index)),
-                SourceName::Source(region) => {
+                SourceName::Fundamental(index) => root(this.get_root_name(*index)),
+                SourceName::Derived(region) => {
                     let parent = inner(this, region.source, root, source)?;
 
-                    let is_root = matches!(this.get_file_name(region.source), SourceName::Root(_));
+                    let is_root =
+                        matches!(this.get_file_name(region.source), SourceName::Fundamental(_));
 
                     source(parent, this.get_text(*region), is_root)
                 }
@@ -145,11 +118,13 @@ impl SourceMap {
     }
 
     fn get_file_name(&self, id: SourceId) -> &SourceName {
-        &self.files[&id].name
+        let SourceId(index) = id;
+        &self.sources[index].name
     }
 
     pub fn get_source(&self, id: SourceId) -> &str {
-        &self.files[&id].source
+        let SourceId(index) = id;
+        &self.sources[index].source
     }
 
     pub fn get_text(&self, region: Region) -> &str {

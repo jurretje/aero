@@ -7,7 +7,7 @@ use source::{
 
 use crate::{
     extension::ExtensionId,
-    grammar::{compiler::CompiledGrammar, graph::GraphNodeId, rule::Literal},
+    grammar::{graph::GraphNodeId, rule::Literal},
 };
 
 pub struct ParseResult;

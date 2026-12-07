@@ -1,12 +1,8 @@
 use std::collections::HashMap;
 
-use source::module::path::ModulePath;
+use source::{module::path::ModulePath, origin::Origin};
 
-#[derive(Debug, Clone)]
-pub enum Annotation {
-    Builtin(BuiltinAnnotation),
-    User(ModulePath),
-}
+pub type Annotation = Origin<BuiltinAnnotation, ModulePath>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct AnnotationId(pub usize);

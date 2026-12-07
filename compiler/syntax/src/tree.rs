@@ -1,25 +1,24 @@
-use source::span::Spanned;
+use source::{origin::Origin, span::Spanned};
 
 use crate::{extension::GlobalRuleId, grammar::rule::Literal};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SyntaxNodeId(pub usize);
 
-pub enum SyntaxNode {
-    Rule {
-        rule: GlobalRuleId,
-        children: Vec<SyntaxNodeId>,
-    },
-    Literal(Literal),
+pub type SyntaxNode = Spanned<Origin<RuleNode, Literal>>;
+
+pub struct RuleNode {
+    pub rule: GlobalRuleId,
+    children: Vec<SyntaxNodeId>,
 }
 
 pub struct SyntaxTree {
-    nodes: Vec<Spanned<SyntaxNode>>,
+    nodes: Vec<SyntaxNode>,
     pub roots: Vec<SyntaxNodeId>,
 }
 
 impl SyntaxTree {
-    pub fn get(&self, id: SyntaxNodeId) -> Option<&Spanned<SyntaxNode>> {
+    pub fn get(&self, id: SyntaxNodeId) -> Option<&SyntaxNode> {
         let SyntaxNodeId(index) = id;
         self.nodes.get(index)
     }

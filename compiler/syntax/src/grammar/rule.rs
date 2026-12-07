@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use source::map::Region;
+use source::{map::Region, origin::Origin};
 
 use crate::annotations::AnnotationId;
 
@@ -14,14 +14,8 @@ pub enum Literal {
 }
 
 #[derive(Debug, Clone)]
-pub enum Symbol<L, R> {
-    Literal(L),
-    Reference(R),
-}
-
-#[derive(Debug, Clone)]
 pub enum Expr {
-    Symbol(Symbol<Literal, RuleRef>),
+    Symbol(Origin<Literal, RuleRef>),
     Seq(Vec<ExprId>),
     Alt(Vec<ExprId>),
     Opt(ExprId),
@@ -105,7 +99,7 @@ impl RuleRegistry {
 }
 
 pub enum ExprBuilder {
-    Symbol(Symbol<Literal, RuleRef>),
+    Symbol(Origin<Literal, RuleRef>),
     Seq(Vec<ExprBuilder>),
     Alt(Vec<ExprBuilder>),
     Opt(Box<ExprBuilder>),
@@ -115,11 +109,11 @@ pub enum ExprBuilder {
 
 impl RuleRegistry {
     pub fn ref_rule(&self, rule: RuleId) -> ExprBuilder {
-        ExprBuilder::Symbol(Symbol::Reference(RuleRef::Local(rule)))
+        ExprBuilder::Symbol(Origin::Derived(RuleRef::Local(rule)))
     }
 
     pub fn ref_builtin(&self, name: &'static str) -> Option<ExprBuilder> {
-        Some(ExprBuilder::Symbol(Symbol::Reference(RuleRef::Local(
+        Some(ExprBuilder::Symbol(Origin::Derived(RuleRef::Local(
             *self.names.get(&RuleName::Bootstrap(name))?,
         ))))
     }
@@ -127,13 +121,13 @@ impl RuleRegistry {
     pub fn string(&self, s: &'static str) -> ExprBuilder {
         ExprBuilder::Seq(
             s.chars()
-                .map(|c| ExprBuilder::Symbol(Symbol::Literal(Literal::Bootstrap(c))))
+                .map(|c| ExprBuilder::Symbol(Origin::Fundamental(Literal::Bootstrap(c))))
                 .collect(),
         )
     }
 
     pub fn literal(&self, c: char) -> ExprBuilder {
-        ExprBuilder::Symbol(Symbol::Literal(Literal::Bootstrap(c)))
+        ExprBuilder::Symbol(Origin::Fundamental(Literal::Bootstrap(c)))
     }
 
     pub fn alt(&self, expressions: impl IntoIterator<Item = ExprBuilder>) -> ExprBuilder {
@@ -227,18 +221,18 @@ impl RuleRegistry {
     fn format_expr(&self, id: ExprId, parent_precedence: u8) -> String {
         let ExprId(index) = id;
         let (precedence, result) = match &self.exprs[index] {
-            Expr::Symbol(Symbol::Literal(l)) => match l {
+            Expr::Symbol(Origin::Fundamental(l)) => match l {
                 Literal::Bootstrap(c) => (4, format!("{:?}", c.to_string())),
                 Literal::Source(source) => (4, format!("<source:{:?}>", source)),
             },
-            Expr::Symbol(Symbol::Reference(rule_ref)) => (4, self.format_rule_ref(rule_ref)),
+            Expr::Symbol(Origin::Derived(rule_ref)) => (4, self.format_rule_ref(rule_ref)),
             Expr::Seq(items) => {
                 let mut parts = Vec::new();
                 let mut literal = String::new();
 
                 for &ExprId(item) in items {
                     match &self.exprs[item] {
-                        Expr::Symbol(Symbol::Literal(Literal::Bootstrap(c))) => {
+                        Expr::Symbol(Origin::Fundamental(Literal::Bootstrap(c))) => {
                             literal.push(*c);
                         }
                         _ => {

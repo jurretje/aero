@@ -1,11 +1,10 @@
-use serde::{Deserialize, Serialize};
 use source::{
     map::{SourceId, SourceMap},
     provider::SourceProvider,
 };
-use syntax::highlight::theme::ThemeName;
+use syntax::{highlight::theme::ThemeName, parsing::parser::Parser};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct CompilerOptions {
     pub theme: ThemeName,
 }
@@ -35,6 +34,12 @@ impl Compiler {
         sources: &mut SourceMap,
         roots: &[SourceId],
     ) -> () {
+        let mut parser = Parser::new();
+
+        for root in roots {
+            parser.parse(sources, *root);
+        }
+
         todo!()
     }
 }

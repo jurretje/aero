@@ -1,10 +1,12 @@
 use std::collections::HashMap;
 
+use source::origin::Origin;
+
 use crate::{
     extension::{ExtensionId, ExtensionRegistry, GlobalRuleId, SyntaxExtension},
     grammar::{
         graph::{GrammarGraph, GraphNodeId, GraphTransition},
-        rule::{Expr, ExprId, RuleRegistry, Symbol},
+        rule::{Expr, ExprId, RuleRegistry},
     },
 };
 
@@ -156,14 +158,14 @@ impl GrammarCompiler {
             }
             Expr::Plus(item) => self.compile_plus(rr, *item, fragment)?,
             Expr::Symbol(s) => match s {
-                Symbol::Literal(literal) => self.add_transition(
+                Origin::Fundamental(literal) => self.add_transition(
                     start,
                     GraphTransition::Match {
                         target: end,
                         literal: literal.clone(),
                     },
                 ),
-                Symbol::Reference(_) => todo!(),
+                Origin::Derived(_) => todo!(),
             },
         }
 

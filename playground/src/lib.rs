@@ -6,10 +6,7 @@ use axum::{
     http::StatusCode,
     routing::{get, post},
 };
-use pipeline::compiler::{Compiler, CompilerOptions};
 use serde::{Deserialize, Serialize};
-use syntax::theme::Theme;
-use tokio::sync::RwLock;
 use tower_http::services::ServeDir;
 
 #[derive(Debug, Deserialize)]
@@ -20,7 +17,6 @@ struct Cursor {
 
 #[derive(Clone)]
 struct AppState {
-    compiler: Arc<RwLock<Compiler>>,
     initial_source: Arc<str>,
 }
 
@@ -29,10 +25,7 @@ pub async fn run_playground(addr: SocketAddr) -> Result<(), Box<dyn std::error::
 
     let initial_source: Arc<str> = Arc::from(std::fs::read_to_string("examples/main.ae")?);
 
-    let state = AppState {
-        compiler: Arc::new(RwLock::new(Compiler::new())),
-        initial_source,
-    };
+    let state = AppState { initial_source };
 
     let app = Router::new()
         .route("/api/init", get(initialize))
@@ -54,53 +47,27 @@ pub async fn run_playground(addr: SocketAddr) -> Result<(), Box<dyn std::error::
 #[derive(Debug, Serialize)]
 struct InitResponse {
     source: String,
-    options: CompilerOptions,
-    theme: Theme,
 }
 
 async fn initialize(State(state): State<AppState>) -> Result<Json<InitResponse>, StatusCode> {
-    let compiler = state.compiler.read().await;
-    let options = compiler.options.clone();
-    let theme = options.theme.build();
-
-    Ok(Json(InitResponse {
-        source: state.initial_source.to_string(),
-        options,
-        theme,
-    }))
+    todo!()
 }
 
 #[derive(Debug, Deserialize)]
-struct OptionsRequest {
-    options: CompilerOptions,
-}
+struct OptionsRequest {}
 
 #[derive(Debug, Serialize)]
-struct OptionsResponse {
-    options: CompilerOptions,
-    theme: Theme,
-}
+struct OptionsResponse {}
 
 async fn get_options(State(state): State<AppState>) -> Json<OptionsResponse> {
-    let compiler = state.compiler.read().await;
-
-    let options = compiler.options.clone();
-    let theme = options.theme.build();
-
-    Json(OptionsResponse { options, theme })
+    todo!()
 }
 
 async fn update_options(
     State(state): State<AppState>,
     Json(request): Json<OptionsRequest>,
 ) -> Result<Json<OptionsResponse>, StatusCode> {
-    let mut compiler = state.compiler.write().await;
-    compiler.options = request.options;
-
-    let options = compiler.options.clone();
-    let theme = options.theme.build();
-
-    Ok(Json(OptionsResponse { options, theme }))
+    todo!()
 }
 
 #[derive(Debug, Deserialize)]
