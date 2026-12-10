@@ -33,7 +33,7 @@ impl Compiler {
         let mut parser = Parser::new();
 
         for root in roots {
-            parser.parse(provider, sources, *root);
+            parser.parse(&provider, sources, *root);
         }
 
         todo!()

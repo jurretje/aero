@@ -58,7 +58,7 @@ impl Parser {
 
     pub fn parse(
         &mut self,
-        provider: impl SourceProvider,
+        provider: &impl SourceProvider,
         sources: &mut SourceMap,
         id: SourceId,
     ) -> ParseResult {
