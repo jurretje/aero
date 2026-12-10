@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 
-use source::origin::Trace;
+use source::origin::Ontology;
 
 use crate::{
     attributes::Annotation,
     extensions::{
-        expression::{Expr, ExprId, Literal, RuleRef},
+        expression::{Expr, ExprId, Literal, RuleRef, Symbol},
         rule::{Rule, RuleId, RuleName, RuleRegistry},
     },
 };
@@ -17,7 +17,7 @@ pub enum TokenClass {
 }
 
 pub enum ExprBuilder {
-    Symbol(Trace<Literal, RuleRef>),
+    Symbol(Symbol),
     Seq(Vec<ExprBuilder>),
     Alt(Vec<ExprBuilder>),
     Opt(Box<ExprBuilder>),
@@ -82,7 +82,7 @@ impl RuleRegistryBuilder {
 
     pub fn declare(&mut self, name: &'static str) -> Result<RuleId, BuildError> {
         self.registry
-            .declare_rule(RuleName::Fundamental(name))
+            .declare_rule(RuleName::Primitive(name))
             .map_err(BuildError::DuplicateRule)
     }
 
@@ -183,13 +183,13 @@ impl RuleRegistryBuilder {
 
 impl RuleRegistryBuilder {
     pub fn ref_rule(&self, rule: RuleId) -> ExprBuilder {
-        ExprBuilder::Symbol(Trace::Derived(RuleRef::Local(rule)))
+        ExprBuilder::Symbol(Ontology::Derived(RuleRef::Local(rule)))
     }
 
     pub fn ref_builtin(&self, name: &'static str) -> Result<ExprBuilder, BuildError> {
         let id = self
             .registry
-            .rule_id(&RuleName::Fundamental(name))
+            .rule_id(&RuleName::Primitive(name))
             .ok_or_else(|| todo!())?;
         Ok(self.ref_rule(id))
     }
@@ -197,13 +197,13 @@ impl RuleRegistryBuilder {
     pub fn string(&self, s: &'static str) -> ExprBuilder {
         ExprBuilder::Seq(
             s.chars()
-                .map(|c| ExprBuilder::Symbol(Trace::Fundamental(Literal::Fundamental(c))))
+                .map(|c| ExprBuilder::Symbol(Ontology::Primitive(Literal::Primitive(c))))
                 .collect(),
         )
     }
 
     pub fn literal(&self, c: char) -> ExprBuilder {
-        ExprBuilder::Symbol(Trace::Fundamental(Literal::Fundamental(c)))
+        ExprBuilder::Symbol(Ontology::Primitive(Literal::Primitive(c)))
     }
 
     pub fn alt(&self, expressions: impl IntoIterator<Item = ExprBuilder>) -> ExprBuilder {
@@ -250,7 +250,7 @@ impl RuleRegistryBuilder {
 
     fn token_id(&self, expression: &ExprBuilder) -> Option<RuleId> {
         match expression {
-            ExprBuilder::Symbol(Trace::Derived(RuleRef::Local(id))) => {
+            ExprBuilder::Symbol(Ontology::Derived(RuleRef::Local(id))) => {
                 self.token_classes.contains_key(id).then_some(*id)
             }
             _ => None,

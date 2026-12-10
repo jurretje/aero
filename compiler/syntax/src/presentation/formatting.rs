@@ -1,7 +1,7 @@
-pub struct FormattingPolicy {
-    rules: FormatRules,
-    style: FormatStyle,
+pub struct FormatPolicy {
+    rules: FormattingRules,
+    style: FormattingStyle,
 }
 
-pub struct FormatRules;
-pub struct FormatStyle;
+pub struct FormattingRules;
+pub struct FormattingStyle;

@@ -1,10 +1,20 @@
 use std::collections::HashSet;
 
-use source::map::{SourceId, SourceMap};
+use source::{
+    map::{SourceId, SourceMap},
+    provider::SourceProvider,
+};
 
-use crate::{extensions::ExtensionId, graph::GraphNodeId};
+use crate::{extensions::ExtensionId, tree::SyntaxTree};
 
-pub struct ParseResult;
+pub struct ParseResult {
+    output: Result<SyntaxTree, ParseError>,
+    stats: ParseStats,
+}
+
+pub struct ParseError;
+#[derive(Debug, Default)]
+pub struct ParseStats;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ParsePosition {
@@ -14,12 +24,6 @@ pub struct ParsePosition {
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
 pub struct SearchNodeId(pub usize);
-
-pub struct SearchNode {
-    pub state: ParseState,
-    pub cost: ParseCost,
-    pub predecessor: Option<SearchNodeId>,
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ParseCost {
@@ -41,31 +45,40 @@ pub struct ExtensionScope {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseState {
-    pub stack: ReturnStack,
+    pub position: ParsePosition,
     pub scope: ExtensionScope,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct ReturnStack {
-    frames: Vec<ReturnFrame>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct ReturnFrame {
-    extension: ExtensionId,
-    node_id: GraphNodeId,
-}
-
-pub struct Parser {
-    nodes: Vec<SearchNode>,
-}
+pub struct Parser {}
 
 impl Parser {
     pub fn new() -> Self {
+        Self {}
+    }
+
+    pub fn parse(
+        &mut self,
+        provider: impl SourceProvider,
+        sources: &mut SourceMap,
+        id: SourceId,
+    ) -> ParseResult {
+        let source = sources.source(id);
+
+        if let Some(tree) = self.parse_exact(source) {
+            return ParseResult {
+                output: Ok(tree),
+                stats: ParseStats::default(),
+            };
+        }
+
+        self.recover(source)
+    }
+
+    fn parse_exact(&self, source: &str) -> Option<SyntaxTree> {
         todo!()
     }
 
-    pub fn parse(&mut self, sources: &mut SourceMap, id: SourceId) -> ParseResult {
+    fn recover(&self, source: &str) -> ParseResult {
         todo!()
     }
 }

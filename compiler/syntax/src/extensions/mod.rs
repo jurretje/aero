@@ -28,7 +28,7 @@ pub struct ExtensionId(pub usize);
 #[derive(Debug)]
 pub struct SyntaxExtension {
     registry: RuleRegistry,
-    scope: ExtensionScope,
+    dependencies: ExtensionScope,
 }
 
 impl SyntaxExtension {
@@ -49,7 +49,7 @@ impl Default for SyntaxExtension {
     fn default() -> Self {
         Self {
             registry: Default::default(),
-            scope: Default::default(),
+            dependencies: Default::default(),
         }
     }
 }

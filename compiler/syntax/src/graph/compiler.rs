@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use source::origin::Trace;
+use source::origin::Ontology;
 
 use crate::extensions::{
     ConstructId, ExtensionId, ExtensionRegistry, SyntaxExtension,
@@ -150,14 +150,14 @@ impl GrammarCompiler {
             }
             Expr::Plus(item) => self.compile_plus(registry, *item, fragment)?,
             Expr::Symbol(s) => match s {
-                Trace::Fundamental(literal) => self.add_transition(
+                Ontology::Primitive(literal) => self.add_transition(
                     start,
                     GraphTransition::Match {
                         target: end,
                         literal: literal.clone(),
                     },
                 ),
-                Trace::Derived(rr) => {
+                Ontology::Derived(rr) => {
                     let rule = match rr {
                         RuleRef::Local(id) => ConstructId::new(self.current_extension, *id),
                         RuleRef::External(name) => todo!(),

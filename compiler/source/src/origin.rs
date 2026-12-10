@@ -1,9 +1,9 @@
 use crate::map::Region;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Trace<T, S> {
-    Fundamental(T),
+pub enum Ontology<T, S> {
+    Primitive(T),
     Derived(S),
 }
 
-pub type Origin<S> = Trace<S, Region>;
+pub type Origin<S> = Ontology<S, Region>;

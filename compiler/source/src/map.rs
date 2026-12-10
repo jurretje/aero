@@ -1,6 +1,6 @@
 use crate::{
     module::path::ModulePathView,
-    origin::Trace,
+    origin::Ontology,
     provider::{ProvideError, SourceProvider},
     span::Span,
 };
@@ -14,7 +14,7 @@ pub struct Region {
     pub span: Span,
 }
 
-pub type SourceName = Trace<usize, Region>;
+pub type SourceName = Ontology<usize, Region>;
 
 #[derive(Debug)]
 pub struct Source {
@@ -51,7 +51,7 @@ impl SourceMap {
             }
         };
 
-        Ok(self.insert(SourceName::Fundamental(index), source))
+        Ok(self.insert(SourceName::Primitive(index), source))
     }
 
     pub fn load_source<P: SourceProvider>(
@@ -99,12 +99,12 @@ impl SourceMap {
             source: &mut impl FnMut(T, &str, bool) -> Result<T, E>,
         ) -> Result<T, E> {
             match this.file_name(id) {
-                SourceName::Fundamental(index) => root(this.root_name(*index)),
+                SourceName::Primitive(index) => root(this.root_name(*index)),
                 SourceName::Derived(region) => {
                     let parent = inner(this, region.source, root, source)?;
 
                     let is_root =
-                        matches!(this.file_name(region.source), SourceName::Fundamental(_));
+                        matches!(this.file_name(region.source), SourceName::Primitive(_));
 
                     source(parent, this.text(*region), is_root)
                 }

@@ -1,4 +1,4 @@
-use source::origin::{Origin, Trace};
+use source::origin::{Ontology, Origin};
 
 use crate::extensions::rule::{RuleId, RuleName};
 
@@ -13,9 +13,11 @@ pub enum RuleRef {
     External(RuleName),
 }
 
+pub type Symbol = Ontology<Literal, RuleRef>;
+
 #[derive(Debug, Clone)]
 pub enum Expr {
-    Symbol(Trace<Literal, RuleRef>),
+    Symbol(Symbol),
     Seq(Vec<ExprId>),
     Alt(Vec<ExprId>),
     Opt(ExprId),

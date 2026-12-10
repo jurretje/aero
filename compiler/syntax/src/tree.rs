@@ -1,11 +1,11 @@
-use source::{origin::Trace, span::Spanned};
+use source::{origin::Ontology, span::Spanned};
 
 use crate::extensions::{ConstructId, expression::Literal};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SyntaxNodeId(pub usize);
 
-pub type SyntaxNode = Spanned<Trace<Literal, ConstructNode>>;
+pub type SyntaxNode = Spanned<Ontology<Literal, ConstructNode>>;
 
 pub struct ConstructNode {
     pub construct: ConstructId,

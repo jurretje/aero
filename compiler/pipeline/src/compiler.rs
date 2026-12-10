@@ -5,22 +5,22 @@ use source::{
 use syntax::parsing::parser::Parser;
 
 #[derive(Debug, Clone)]
-pub struct CompilerOptions {}
+pub struct CompilerConfig {}
 
-impl Default for CompilerOptions {
+impl Default for CompilerConfig {
     fn default() -> Self {
         Self {}
     }
 }
 
 pub struct Compiler {
-    pub options: CompilerOptions,
+    pub config: CompilerConfig,
 }
 
 impl Compiler {
     pub fn new() -> Self {
         Self {
-            options: CompilerOptions::default(),
+            config: CompilerConfig::default(),
         }
     }
 
@@ -33,7 +33,7 @@ impl Compiler {
         let mut parser = Parser::new();
 
         for root in roots {
-            parser.parse(sources, *root);
+            parser.parse(provider, sources, *root);
         }
 
         todo!()
