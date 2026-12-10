@@ -1,6 +1,6 @@
 use crate::{
     module::path::ModulePathView,
-    origin::Origin,
+    origin::Trace,
     provider::{ProvideError, SourceProvider},
     span::Span,
 };
@@ -14,7 +14,7 @@ pub struct Region {
     pub span: Span,
 }
 
-pub type SourceName = Origin<usize, Region>;
+pub type SourceName = Trace<usize, Region>;
 
 #[derive(Debug)]
 pub struct Source {
@@ -98,36 +98,36 @@ impl SourceMap {
             root: impl FnOnce(&str) -> Result<T, E>,
             source: &mut impl FnMut(T, &str, bool) -> Result<T, E>,
         ) -> Result<T, E> {
-            match this.get_file_name(id) {
-                SourceName::Fundamental(index) => root(this.get_root_name(*index)),
+            match this.file_name(id) {
+                SourceName::Fundamental(index) => root(this.root_name(*index)),
                 SourceName::Derived(region) => {
                     let parent = inner(this, region.source, root, source)?;
 
                     let is_root =
-                        matches!(this.get_file_name(region.source), SourceName::Fundamental(_));
+                        matches!(this.file_name(region.source), SourceName::Fundamental(_));
 
-                    source(parent, this.get_text(*region), is_root)
+                    source(parent, this.text(*region), is_root)
                 }
             }
         }
         inner(self, id, root, &mut source)
     }
 
-    fn get_root_name(&self, index: usize) -> &str {
+    fn root_name(&self, index: usize) -> &str {
         &self.root_names[index]
     }
 
-    fn get_file_name(&self, id: SourceId) -> &SourceName {
+    fn file_name(&self, id: SourceId) -> &SourceName {
         let SourceId(index) = id;
         &self.sources[index].name
     }
 
-    pub fn get_source(&self, id: SourceId) -> &str {
+    pub fn source(&self, id: SourceId) -> &str {
         let SourceId(index) = id;
         &self.sources[index].source
     }
 
-    pub fn get_text(&self, region: Region) -> &str {
-        region.span.text(self.get_source(region.source))
+    pub fn text(&self, region: Region) -> &str {
+        region.span.text(self.source(region.source))
     }
 }

@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 
-use crate::{extension::GlobalRuleId, grammar::rule::Literal};
+use crate::extensions::{GlobalRuleId, expression::Literal};
+
+pub mod compiler;
 
 #[derive(Debug, Default)]
 pub struct GrammarGraph {

@@ -6,8 +6,8 @@ use source::{
 };
 
 use crate::{
-    extension::ExtensionId,
-    grammar::{graph::GraphNodeId, rule::Literal},
+    extensions::{expression::Literal, registry::ExtensionId},
+    graph::GraphNodeId,
 };
 
 pub struct ParseResult;
@@ -43,12 +43,7 @@ pub struct ParseAction;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseState {
     pub stack: ReturnStack,
-    pub scope: ExtensionScope,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ExtensionScope {
-    pub extensions: HashSet<ExtensionId>,
+    pub scope: HashSet<ExtensionId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -73,56 +68,5 @@ impl Parser {
 
     pub fn parse(&mut self, sources: &mut SourceMap, id: SourceId) -> ParseResult {
         todo!()
-    }
-
-    fn match_literal(
-        sources: &SourceMap,
-        position: ParsePosition,
-        literal: &Literal,
-    ) -> Option<(Region, ParsePosition)> {
-        let source = sources.get_source(position.source);
-
-        let expected = match literal {
-            Literal::Fundamental(c) => {
-                let actual = source.get(position.offset..)?;
-                let ch = actual.chars().next()?;
-                if ch != *c {
-                    return None;
-                }
-
-                let end = position.offset + ch.len_utf8();
-
-                return Some((
-                    Region {
-                        source: position.source,
-                        span: Span::from(source, position.offset, end),
-                    },
-                    ParsePosition {
-                        offset: end,
-                        ..position
-                    },
-                ));
-            }
-            Literal::Derived(region) => sources.get_text(*region),
-        };
-
-        let remaining = source.get(position.offset..)?;
-
-        if !remaining.starts_with(expected) {
-            return None;
-        }
-
-        let end = position.offset + expected.len();
-
-        Some((
-            Region {
-                source: position.source,
-                span: Span::from(source, position.offset, end),
-            },
-            ParsePosition {
-                offset: end,
-                ..position
-            },
-        ))
     }
 }

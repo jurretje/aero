@@ -1,4 +1,4 @@
-use crate::term::{Term, ConstantId};
+use crate::term::{ConstantId, Term};
 
 #[derive(Debug, Clone)]
 pub enum Declaration {

@@ -1,6 +1,10 @@
 use source::module::path::ModulePath;
 
-use crate::tree::SyntaxTree;
+use crate::{attributes::Annotation, extensions::GlobalRuleId, tree::SyntaxTree};
+
+pub trait AnnotationResolver {
+    fn annotation(&self, rule: GlobalRuleId) -> Option<Annotation>;
+}
 
 pub struct ModuleResolver {}
 

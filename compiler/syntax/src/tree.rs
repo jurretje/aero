@@ -1,11 +1,11 @@
-use source::{origin::Origin, span::Spanned};
+use source::{origin::Trace, span::Spanned};
 
-use crate::{extension::GlobalRuleId, grammar::rule::Literal};
+use crate::extensions::{GlobalRuleId, expression::Literal};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SyntaxNodeId(pub usize);
 
-pub type SyntaxNode = Spanned<Origin<RuleNode, Literal>>;
+pub type SyntaxNode = Spanned<Trace<Literal, RuleNode>>;
 
 pub struct RuleNode {
     pub rule: GlobalRuleId,

@@ -72,7 +72,6 @@ impl SourceProvider for FileSystemSourceProvider {
     }
 
     fn load(&self, location: &Self::Location) -> Result<String, Self::LoadError> {
-        println!("fetching source from {:?}", location);
         std::fs::read_to_string(location)
     }
 }

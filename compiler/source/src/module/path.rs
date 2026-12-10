@@ -11,7 +11,7 @@ pub struct ModulePath {
 
 impl ModulePathView for ModulePath {
     fn segments<'a>(&'a self, sources: &'a SourceMap) -> impl Iterator<Item = &'a str> {
-        self.segments.iter().map(|s| sources.get_text(*s))
+        self.segments.iter().map(|s| sources.text(*s))
     }
 }
 

@@ -1,9 +1,7 @@
-pub mod annotations;
 pub mod astar;
-pub mod bootstrap;
-pub mod edit;
-pub mod extension;
-pub mod grammar;
+pub mod attributes;
+pub mod extensions;
+pub mod graph;
 pub mod highlight;
 pub mod parsing;
 pub mod recognition;
