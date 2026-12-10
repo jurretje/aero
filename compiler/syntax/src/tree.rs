@@ -1,14 +1,14 @@
 use source::{origin::Trace, span::Spanned};
 
-use crate::extensions::{GlobalRuleId, expression::Literal};
+use crate::extensions::{ConstructId, expression::Literal};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SyntaxNodeId(pub usize);
 
-pub type SyntaxNode = Spanned<Trace<Literal, RuleNode>>;
+pub type SyntaxNode = Spanned<Trace<Literal, ConstructNode>>;
 
-pub struct RuleNode {
-    pub rule: GlobalRuleId,
+pub struct ConstructNode {
+    pub construct: ConstructId,
     children: Vec<SyntaxNodeId>,
 }
 

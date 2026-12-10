@@ -1,12 +1,11 @@
 use source::origin::{Origin, Trace};
 
-use crate::extensions::rule::RuleId;
+use crate::extensions::rule::{RuleId, RuleName};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ExprId(pub usize);
 
 pub type Literal = Origin<char>;
-pub type RuleName = Origin<&'static str>;
 
 #[derive(Debug, Clone)]
 pub enum RuleRef {

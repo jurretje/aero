@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::extensions::{GlobalRuleId, expression::Literal};
+use crate::extensions::{ConstructId, expression::Literal};
 
 pub mod compiler;
 
@@ -23,7 +23,7 @@ pub enum GraphTransition {
     },
     Call {
         target: GraphNodeId,
-        rule: GlobalRuleId,
+        rule: ConstructId,
     },
     Return,
 }

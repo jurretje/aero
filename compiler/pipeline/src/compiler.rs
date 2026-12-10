@@ -2,18 +2,14 @@ use source::{
     map::{SourceId, SourceMap},
     provider::SourceProvider,
 };
-use syntax::{highlight::theme::ThemeName, parsing::parser::Parser};
+use syntax::parsing::parser::Parser;
 
 #[derive(Debug, Clone)]
-pub struct CompilerOptions {
-    pub theme: ThemeName,
-}
+pub struct CompilerOptions {}
 
 impl Default for CompilerOptions {
     fn default() -> Self {
-        Self {
-            theme: ThemeName::Feather,
-        }
+        Self {}
     }
 }
 

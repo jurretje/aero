@@ -5,13 +5,12 @@ use source::origin::Trace;
 use crate::{
     attributes::Annotation,
     extensions::{
-        SyntaxExtension,
-        expression::{Expr, ExprId, Literal, RuleName, RuleRef},
-        registry::RuleRegistry,
-        rule::{Rule, RuleId},
+        expression::{Expr, ExprId, Literal, RuleRef},
+        rule::{Rule, RuleId, RuleName, RuleRegistry},
     },
 };
 
+#[derive(Debug)]
 pub enum TokenClass {
     Word,
     Delimiter,
@@ -34,7 +33,7 @@ pub enum BuildError {
 }
 
 pub struct RuleBuilder<'a> {
-    extension: &'a mut ExtensionBuilder,
+    extension: &'a mut RuleRegistryBuilder,
     annotation: Option<Annotation>,
     id: RuleId,
 }
@@ -47,7 +46,7 @@ impl RuleBuilder<'_> {
 
     pub fn define(
         self,
-        build: impl FnOnce(&ExtensionBuilder) -> Result<ExprBuilder, BuildError>,
+        build: impl FnOnce(&RuleRegistryBuilder) -> Result<ExprBuilder, BuildError>,
     ) -> Result<RuleId, BuildError> {
         let Self {
             extension,
@@ -63,26 +62,22 @@ impl RuleBuilder<'_> {
     }
 }
 
-pub struct ExtensionBuilder {
+#[derive(Debug, Default)]
+pub struct RuleRegistryBuilder {
     registry: RuleRegistry,
     token_classes: HashMap<RuleId, TokenClass>,
     optional_whitespace: Option<RuleId>,
     required_whitespace: Option<RuleId>,
 }
 
-impl ExtensionBuilder {
+impl RuleRegistryBuilder {
     pub fn new() -> Self {
-        Self {
-            registry: RuleRegistry::default(),
-            token_classes: HashMap::new(),
-            optional_whitespace: None,
-            required_whitespace: None,
-        }
+        Self::default()
     }
 
-    pub fn build(self) -> Result<SyntaxExtension, BuildError> {
+    pub fn build(self) -> Result<RuleRegistry, BuildError> {
         // TODO
-        Ok(SyntaxExtension(self.registry))
+        Ok(self.registry)
     }
 
     pub fn declare(&mut self, name: &'static str) -> Result<RuleId, BuildError> {
@@ -186,7 +181,7 @@ impl ExtensionBuilder {
     }
 }
 
-impl ExtensionBuilder {
+impl RuleRegistryBuilder {
     pub fn ref_rule(&self, rule: RuleId) -> ExprBuilder {
         ExprBuilder::Symbol(Trace::Derived(RuleRef::Local(rule)))
     }

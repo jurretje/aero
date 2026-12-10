@@ -3,16 +3,16 @@ use std::collections::HashMap;
 use source::origin::Trace;
 
 use crate::extensions::{
-    ExtensionId, GlobalRuleId, SyntaxExtension,
+    ConstructId, ExtensionId, ExtensionRegistry, SyntaxExtension,
     expression::{Expr, ExprId, RuleRef},
-    registry::{ExtensionRegistry, RuleRegistry},
+    rule::RuleRegistry,
 };
 
 use super::{GrammarGraph, GraphNodeId, GraphTransition};
 
 pub struct CompiledGrammar {
     pub graphs: HashMap<ExtensionId, GrammarGraph>,
-    pub entries: HashMap<GlobalRuleId, GraphNodeId>,
+    pub entries: HashMap<ConstructId, GraphNodeId>,
 }
 
 impl CompiledGrammar {
@@ -56,7 +56,7 @@ impl GrammarCompiler {
         &mut self,
         id: ExtensionId,
         extension: &SyntaxExtension,
-        entries: &mut HashMap<GlobalRuleId, GraphNodeId>,
+        entries: &mut HashMap<ConstructId, GraphNodeId>,
     ) -> Result<GrammarGraph, ()> {
         self.current_extension = id;
         self.next_node = 0;
@@ -65,7 +65,7 @@ impl GrammarCompiler {
             let fragment = self.new_fragment();
             let Fragment { start, end } = fragment;
 
-            entries.insert(GlobalRuleId::new(id, rule_id), start);
+            entries.insert(ConstructId::new(id, rule_id), start);
             self.add_transition(end, GraphTransition::Return);
             self.compile_expr(&extension.get_registry(), rule.expression, fragment)?;
         }
@@ -159,7 +159,7 @@ impl GrammarCompiler {
                 ),
                 Trace::Derived(rr) => {
                     let rule = match rr {
-                        RuleRef::Local(id) => GlobalRuleId::new(self.current_extension, *id),
+                        RuleRef::Local(id) => ConstructId::new(self.current_extension, *id),
                         RuleRef::External(name) => todo!(),
                     };
 

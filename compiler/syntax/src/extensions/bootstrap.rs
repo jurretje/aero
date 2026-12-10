@@ -1,15 +1,15 @@
 use crate::{
     attributes::Annotation,
     extensions::{
-        SyntaxExtension,
-        builder::{BuildError, ExtensionBuilder, TokenClass},
+        builder::{BuildError, RuleRegistryBuilder, TokenClass},
+        rule::RuleRegistry,
     },
 };
 
-pub fn bootstrap() -> Result<SyntaxExtension, BuildError> {
-    let mut b = ExtensionBuilder::new();
+pub fn bootstrap() -> Result<RuleRegistry, BuildError> {
+    let mut b = RuleRegistryBuilder::new();
     b.define_whitespace()?;
-    
+
     define_lexical(&mut b)?;
     define_tokens(&mut b)?;
 
@@ -235,7 +235,7 @@ pub fn bootstrap() -> Result<SyntaxExtension, BuildError> {
     b.build()
 }
 
-fn define_lexical(b: &mut ExtensionBuilder) -> Result<(), BuildError> {
+fn define_lexical(b: &mut RuleRegistryBuilder) -> Result<(), BuildError> {
     let alphabetic = b
         .make_rule("alphabetic")?
         .define(|r| Ok(r.alt(('a'..='z').map(|c| r.literal(c)))))?;
@@ -250,7 +250,7 @@ fn define_lexical(b: &mut ExtensionBuilder) -> Result<(), BuildError> {
     Ok(())
 }
 
-fn define_tokens(b: &mut ExtensionBuilder) -> Result<(), BuildError> {
+fn define_tokens(b: &mut RuleRegistryBuilder) -> Result<(), BuildError> {
     const DELIMITERS: [(&str, &str); 16] = [
         ("delimiter_pipe", "|"),
         ("delimiter_colon", ":"),

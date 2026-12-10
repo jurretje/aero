@@ -1,14 +1,8 @@
 use std::collections::HashSet;
 
-use source::{
-    map::{Region, SourceId, SourceMap},
-    span::Span,
-};
+use source::map::{SourceId, SourceMap};
 
-use crate::{
-    extensions::{expression::Literal, registry::ExtensionId},
-    graph::GraphNodeId,
-};
+use crate::{extensions::ExtensionId, graph::GraphNodeId};
 
 pub struct ParseResult;
 
@@ -40,10 +34,15 @@ pub struct ParseCandidate {
 
 pub struct ParseAction;
 
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct ExtensionScope {
+    extensions: HashSet<ExtensionId>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseState {
     pub stack: ReturnStack,
-    pub scope: HashSet<ExtensionId>,
+    pub scope: ExtensionScope,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
