@@ -1,0 +1,9 @@
+
+ind Nat : Sort zero :=
+| z : Self
+| s : Self -> Self
+elim rec
+
+def Nat.add (a b : Nat) : Nat :=
+    sorry
+

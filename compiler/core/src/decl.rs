@@ -21,13 +21,13 @@ pub struct Inductive {
 }
 
 #[derive(Debug, Clone)]
-pub struct Recursor {
+pub struct Constructor {
     pub name: ConstantId,
     pub ty: Term,
 }
 
 #[derive(Debug, Clone)]
-pub struct Constructor {
+pub struct Recursor {
     pub name: ConstantId,
     pub ty: Term,
 }

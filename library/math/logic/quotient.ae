@@ -1,0 +1,22 @@
+
+
+ind Quot {A : Sort u}
+    (R : A -> A -> Prop)
+    : Sort u :=
+| mk : A -> Self
+elim rec
+    
+def relation (A : Sort u) : Sort u :=
+    A -> A -> Prop
+
+def reflexive {A : Sort u} (R : relation A) : Prop :=
+    forall (a : A), R a a
+
+def symmetric {A : Sort u} (R : relation A) : Prop :=
+    forall (a b : A), R a b -> R b a
+
+def transitive {A : Sort u} (R : relation A) : Prop :=
+    forall (a b c : A), R a b -> R b c -> R a c
+
+def equivalence {A : Sort u} (R : relation A) : Prop :=
+    reflexive R -> symmetric R -> transitive R
