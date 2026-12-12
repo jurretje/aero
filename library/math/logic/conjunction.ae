@@ -1,3 +1,0 @@
-ind And (P Q : Prop) : Prop :=
-| intro : P -> Q -> Self
-elim rec

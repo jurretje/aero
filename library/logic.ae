@@ -1,0 +1,57 @@
+
+ind False : Prop :=
+elim rec
+
+ind True : Prop :=
+| trivial : Self
+elim rec
+
+ind And (P Q : Prop) : Prop :=
+| intro : P -> Q -> Self
+elim rec
+
+ind Or (P Q : Prop) : Prop :=
+| inl : P -> Self
+| inr : Q -> Self
+elim rec
+
+ind Prod {a : Sort u} {b : Sort v} : Sort (max u v) :=
+| mk : a -> b -> Self a 
+elim rec
+
+ind Exists {a : Sort u} {P : a -> Prop} : Prop :=
+| intro (w : a) (h : P w) : Self P
+elim rec
+
+ind Eq {A : Sort u} (a : A) : A -> Prop :=
+| refl : Self a a
+elim rec
+
+ind Setoid (A : Sort u) : Sort (max u zero) :=
+| mk
+    (R : relation A)
+    (is_equivalence : equivalence R)
+    : Self A
+elim re 
+
+
+def not (P : Prop) : Prop :=
+    P -> False
+
+def iff (P Q : Prop) : Prop :=
+    And (P -> Q) (Q -> P)
+    
+def relation (A : Sort u) : Sort (max u zero) :=
+    A -> A -> Prop
+
+def reflexive {A : Sort u} (R : relation A) : Prop :=
+    forall (a : A), R a a
+
+def symmetric {A : Sort u} (R : relation A) : Prop :=
+    forall (a b : A), R a b -> R b a
+
+def transitive {A : Sort u} (R : relation A) : Prop :=
+    forall (a b c : A), R a b -> R b c -> R a c
+
+def equivalence {A : Sort u} (R : relation A) : Prop :=
+    And (reflexive R) (And (symmetric R) (transitive R))
