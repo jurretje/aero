@@ -27,14 +27,6 @@ ind Eq {A : Sort u} (a : A) : A -> Prop :=
 | refl : Self a a
 elim rec
 
-ind Setoid (A : Sort u) : Sort (max u zero) :=
-| mk
-    (R : relation A)
-    (is_equivalence : equivalence R)
-    : Self A
-elim re 
-
-
 def not (P : Prop) : Prop :=
     P -> False
 

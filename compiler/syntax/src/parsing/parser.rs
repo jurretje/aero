@@ -5,7 +5,7 @@ use source::{
     provider::SourceProvider,
 };
 
-use crate::{extensions::ExtensionId, tree::SyntaxTree};
+use crate::{extensions::{ExtensionId, expression::ExprId}, tree::SyntaxTree};
 
 pub struct ParseResult {
     output: Result<SyntaxTree, ParseError>,
@@ -13,6 +13,7 @@ pub struct ParseResult {
 }
 
 pub struct ParseError;
+
 #[derive(Debug, Default)]
 pub struct ParseStats;
 
@@ -22,21 +23,6 @@ pub struct ParsePosition {
     pub offset: usize,
 }
 
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
-pub struct SearchNodeId(pub usize);
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub struct ParseCost {
-    cost: usize,
-}
-
-pub struct ParseCandidate {
-    pub state: ParseState,
-    pub cost: ParseCost,
-    pub action: ParseAction,
-}
-
-pub struct ParseAction;
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct ExtensionScope {
@@ -48,6 +34,17 @@ pub struct ParseState {
     pub position: ParsePosition,
     pub scope: ExtensionScope,
 }
+
+pub struct GrammarCursor {
+    pub current: ExprId,
+    pub stack: Vec<GrammarFrame>
+}
+
+pub struct GrammarFrame {
+    
+}
+
+pub struct ExpectedSymbols;
 
 pub struct Parser {}
 
@@ -79,6 +76,10 @@ impl Parser {
     }
 
     fn recover(&self, source: &str) -> ParseResult {
+        todo!()
+    }
+
+    fn expected(&self, state: &ParseState) -> ExpectedSymbols {
         todo!()
     }
 }

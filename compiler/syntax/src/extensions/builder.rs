@@ -76,7 +76,7 @@ impl RuleRegistryBuilder {
     }
 
     pub fn build(self) -> Result<RuleRegistry, BuildError> {
-        // TODO
+        // TODO: validate
         Ok(self.registry)
     }
 
