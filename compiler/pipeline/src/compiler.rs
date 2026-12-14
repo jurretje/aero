@@ -29,8 +29,8 @@ impl Compiler {
         provider: impl SourceProvider,
         sources: &mut SourceMap,
         roots: &[SourceId],
-    ) -> () {
-        let mut parser = Parser::new();
+    ) -> Result<(), ()> {
+        let mut parser = Parser::new().map_err(|_| ())?;
 
         for root in roots {
             parser.parse(&provider, sources, *root);

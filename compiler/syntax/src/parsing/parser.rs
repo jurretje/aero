@@ -5,7 +5,16 @@ use source::{
     provider::SourceProvider,
 };
 
-use crate::{extensions::{ExtensionId, expression::ExprId}, tree::SyntaxTree};
+use crate::{
+    extensions::{
+        ExtensionId,
+        bootstrap::bootstrap,
+        builder::BuildError,
+        expression::ExprId,
+        rule::{RuleId, RuleRegistry},
+    },
+    tree::SyntaxTree,
+};
 
 pub struct ParseResult {
     output: Result<SyntaxTree, ParseError>,
@@ -23,7 +32,6 @@ pub struct ParsePosition {
     pub offset: usize,
 }
 
-
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct ExtensionScope {
     extensions: HashSet<ExtensionId>,
@@ -37,20 +45,30 @@ pub struct ParseState {
 
 pub struct GrammarCursor {
     pub current: ExprId,
-    pub stack: Vec<GrammarFrame>
+    pub stack: Vec<GrammarFrame>,
 }
 
-pub struct GrammarFrame {
-    
-}
+pub struct GrammarFrame {}
 
 pub struct ExpectedSymbols;
 
-pub struct Parser {}
+pub struct ParserConfig {
+    starting_rule: RuleId,
+}
+
+pub struct Parser {
+    bootstrap: RuleRegistry,
+    cfg: ParserConfig,
+}
 
 impl Parser {
-    pub fn new() -> Self {
-        Self {}
+    pub fn new() -> Result<Self, BuildError> {
+        let (bootstrap, starting_rule) = bootstrap()?;
+
+        Ok(Self {
+            cfg: ParserConfig { starting_rule },
+            bootstrap,
+        })
     }
 
     pub fn parse(

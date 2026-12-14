@@ -2,11 +2,11 @@ use crate::{
     attributes::Annotation,
     extensions::{
         builder::{BuildError, RuleRegistryBuilder, TokenClass},
-        rule::RuleRegistry,
+        rule::{RuleId, RuleRegistry},
     },
 };
 
-pub fn bootstrap() -> Result<RuleRegistry, BuildError> {
+pub fn bootstrap() -> Result<(RuleRegistry, RuleId), BuildError> {
     let mut b = RuleRegistryBuilder::new();
     b.define_whitespace()?;
 
@@ -229,10 +229,11 @@ pub fn bootstrap() -> Result<RuleRegistry, BuildError> {
     })?;
 
     // ENV := (MODULE | IND | CONST)*
-    b.make_rule("env")?
+    let environment = b
+        .make_rule("env")?
         .define(|r| Ok(r.star(r.ref_rule(declaration))))?;
 
-    b.build()
+    b.build().map(|r| (r, environment))
 }
 
 fn define_lexical(b: &mut RuleRegistryBuilder) -> Result<(), BuildError> {
