@@ -10,9 +10,10 @@ use crate::{
         ExtensionId,
         bootstrap::bootstrap,
         builder::BuildError,
-        expression::ExprId,
+        expression::{Expr, ExprId},
         rule::{RuleId, RuleRegistry},
     },
+    parsing::edit::Edit,
     tree::SyntaxTree,
 };
 
@@ -32,6 +33,12 @@ pub struct ParsePosition {
     pub offset: usize,
 }
 
+impl ParsePosition {
+    pub fn at_eof(&self, sources: &SourceMap) -> bool {
+        self.offset >= sources.source(self.source).len()
+    }
+}
+
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct ExtensionScope {
     extensions: HashSet<ExtensionId>,
@@ -41,14 +48,9 @@ pub struct ExtensionScope {
 pub struct ParseState {
     pub position: ParsePosition,
     pub scope: ExtensionScope,
+    pub choice_stack: Vec<usize>,
+    pub edits: Vec<Edit>,
 }
-
-pub struct GrammarCursor {
-    pub current: ExprId,
-    pub stack: Vec<GrammarFrame>,
-}
-
-pub struct GrammarFrame {}
 
 pub struct ExpectedSymbols;
 
@@ -56,32 +58,39 @@ pub struct ParserConfig {
     starting_rule: RuleId,
 }
 
-pub struct Parser {
+pub struct Parser<'a, T: SourceProvider> {
     bootstrap: RuleRegistry,
     cfg: ParserConfig,
+    provider: &'a T,
+    sources: &'a mut SourceMap,
 }
 
-impl Parser {
-    pub fn new() -> Result<Self, BuildError> {
+pub enum Advance {
+    Continue(Vec<ParseState>),
+    Complete,
+    Failure,
+}
+
+pub struct ParseCost;
+
+impl<'a, P: SourceProvider> Parser<'a, P> {
+    pub fn new(sources: &'a mut SourceMap, provider: &'a P) -> Result<Self, BuildError> {
         let (bootstrap, starting_rule) = bootstrap()?;
 
         Ok(Self {
             cfg: ParserConfig { starting_rule },
             bootstrap,
+            provider,
+            sources,
         })
     }
 
-    pub fn parse(
-        &mut self,
-        provider: &impl SourceProvider,
-        sources: &mut SourceMap,
-        id: SourceId,
-    ) -> ParseResult {
-        let source = sources.source(id);
+    pub fn parse(&mut self, id: SourceId) -> ParseResult {
+        let source = self.sources.source(id);
 
-        if let Some(tree) = self.parse_exact(source) {
+        if let Ok(tree) = self.parse_exact(source) {
             return ParseResult {
-                output: Ok(tree),
+                output: todo!(),
                 stats: ParseStats::default(),
             };
         }
@@ -89,7 +98,61 @@ impl Parser {
         self.recover(source)
     }
 
-    fn parse_exact(&self, source: &str) -> Option<SyntaxTree> {
+    fn initial_state(&self) -> ParseState {
+        todo!()
+    }
+
+    fn parse_exact(&self, source: &str) -> Result<(), ()> {
+        let initial = self.initial_state();
+
+        let mut pending = vec![initial];
+
+        while let Some(state) = pending.pop() {
+            match self.advance(source, &state, false) {
+                Advance::Continue(states) => {
+                    pending.extend(states);
+                }
+                Advance::Complete => {
+                    todo!()
+                }
+                Advance::Failure => todo!(),
+            }
+        }
+
+        todo!()
+    }
+
+    fn distance(
+        &mut self,
+        expression_id: ExprId,
+        source: &str,
+        start: usize,
+        end: usize,
+        edits: bool,
+    ) -> ParseCost {
+        if let Some(result) = self.cached(expression_id, start, end, edits) {
+            todo!()
+        }
+
+        let expr = self.bootstrap.expression(expression_id);
+
+        let cost = match expr {
+            Expr::Symbol(s) => todo!(),
+            Expr::Seq(items) => {}
+            Expr::Alt(items) => {}
+            Expr::Opt(inner) => {}
+            Expr::Star(inner) => {}
+            Expr::Plus(inner) => {}
+        };
+
+        todo!()
+    }
+
+    fn cached(&self, id: ExprId, start: usize, end: usize, edits: bool) -> Option<()> {
+        todo!()
+    }
+
+    fn advance(&self, source: &str, state: &ParseState, edits: bool) -> Advance {
         todo!()
     }
 

@@ -30,10 +30,10 @@ impl Compiler {
         sources: &mut SourceMap,
         roots: &[SourceId],
     ) -> Result<(), ()> {
-        let mut parser = Parser::new().map_err(|_| ())?;
+        let mut parser = Parser::new(sources, &provider).map_err(|_| ())?;
 
         for root in roots {
-            parser.parse(&provider, sources, *root);
+            parser.parse(*root);
         }
 
         todo!()

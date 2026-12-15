@@ -2,6 +2,7 @@ use source::{location::Location, map::SourceId, span::Span};
 
 use crate::extensions::expression::Symbol;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Edit {
     Insert(Insertion),
     Delete(Deletion),
@@ -13,15 +14,18 @@ pub struct SourceEdit {
     source: SourceId,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Insertion {
     location: Location,
     symbol: Symbol,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Deletion {
     span: Span,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Substitution {
     span: Span,
     symbol: Symbol,

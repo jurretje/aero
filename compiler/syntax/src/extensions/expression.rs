@@ -7,7 +7,7 @@ pub struct ExprId(pub usize);
 
 pub type Literal = Origin<char>;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RuleRef {
     Local(RuleId),
     External(RuleName),
