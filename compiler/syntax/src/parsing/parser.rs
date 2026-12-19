@@ -164,3 +164,8 @@ impl<'a, P: SourceProvider> Parser<'a, P> {
         todo!()
     }
 }
+
+struct Interpretation;
+fn interpretations(start: usize, end: usize, source: &str) -> Vec<Interpretation> {
+    todo!()
+}

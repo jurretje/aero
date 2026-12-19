@@ -3,9 +3,5 @@ ind Decidable (P : Prop) : Sort zero :=
 | is_false : (P -> False) -> Self P
 elim rec
 
-
-
 def modus_ponens {A B : Prop} (h : A -> B) (h : A) : B :=
     h ha
-
-

@@ -28,6 +28,22 @@ impl Span {
             end: second.end,
         }
     }
+
+    pub fn intersects(&self, other: Span) -> bool {
+        todo!()
+    }
+
+    pub fn contains(&self, offset: usize) -> bool {
+        todo!()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        todo!()
+    }
+
+    pub fn len(&self) -> usize {
+        todo!()
+    }
 }
 
 #[derive(Clone)]
