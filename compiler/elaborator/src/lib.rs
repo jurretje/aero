@@ -7,7 +7,7 @@ pub use error::ElabError;
 
 use context::LocalContext;
 use environment::Environment;
-use source::span::Spanned;
+use source::Spanned;
 use surface::{Expr, ExprKind};
 
 use core::{ConstantId, Term};

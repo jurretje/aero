@@ -1,10 +1,9 @@
 use std::collections::HashMap;
 
-use source::origin::Ontology;
-
 use crate::{
     attributes::Annotation,
     extensions::{
+        builder::BuildError::UnknownRuleName,
         expression::{Expr, ExprId, Literal, RuleRef, Symbol},
         rule::{Rule, RuleId, RuleName, RuleRegistry},
     },
@@ -27,9 +26,11 @@ pub enum ExprBuilder {
 
 pub enum BuildError {
     DuplicateRule(RuleName),
+    UnknownRuleName(&'static str),
     UnknownRule(RuleId),
     AlreadyDefined(RuleId),
     MissingDefinition(RuleId),
+    WhitespaceUndefined,
 }
 
 pub struct RuleBuilder<'a> {
@@ -58,7 +59,7 @@ impl RuleBuilder<'_> {
 
         extension.define_expression(id, annotation, expression)?;
 
-        Ok(self.id)
+        Ok(id)
     }
 }
 
@@ -76,13 +77,18 @@ impl RuleRegistryBuilder {
     }
 
     pub fn build(self) -> Result<RuleRegistry, BuildError> {
-        // TODO: validate
+        for &id in self.registry.names.values() {
+            if !self.registry.is_defined(id) {
+                return Err(BuildError::MissingDefinition(id));
+            }
+        }
+
         Ok(self.registry)
     }
 
     pub fn declare(&mut self, name: &'static str) -> Result<RuleId, BuildError> {
         self.registry
-            .declare_rule(RuleName::Primitive(name))
+            .declare_rule(RuleName::Bootstrap(name))
             .map_err(BuildError::DuplicateRule)
     }
 
@@ -112,6 +118,7 @@ impl RuleRegistryBuilder {
     ) -> Result<RuleId, BuildError> {
         let id = self.declare(name)?;
         self.token_classes.insert(id, class);
+
         self.define_expression(id, None, self.string(value))?;
         Ok(id)
     }
@@ -183,47 +190,50 @@ impl RuleRegistryBuilder {
 
 impl RuleRegistryBuilder {
     pub fn ref_rule(&self, rule: RuleId) -> ExprBuilder {
-        ExprBuilder::Symbol(Ontology::Derived(RuleRef::Local(rule)))
+        ExprBuilder::Symbol(Symbol::Construct(RuleRef::Local(rule)))
     }
 
     pub fn ref_builtin(&self, name: &'static str) -> Result<ExprBuilder, BuildError> {
         let id = self
             .registry
-            .rule_id(&RuleName::Primitive(name))
-            .ok_or_else(|| todo!())?;
+            .names
+            .get(&RuleName::Bootstrap(name))
+            .copied()
+            .ok_or(UnknownRuleName(name))?;
         Ok(self.ref_rule(id))
     }
 
-    pub fn string(&self, s: &'static str) -> ExprBuilder {
+    pub fn string(&self, value: &'static str) -> ExprBuilder {
         ExprBuilder::Seq(
-            s.chars()
-                .map(|c| ExprBuilder::Symbol(Ontology::Primitive(Literal::Primitive(c))))
+            value
+                .chars()
+                .map(|c| ExprBuilder::Symbol(Symbol::Literal(Literal::Bootstrap(c))))
                 .collect(),
         )
     }
 
     pub fn literal(&self, c: char) -> ExprBuilder {
-        ExprBuilder::Symbol(Ontology::Primitive(Literal::Primitive(c)))
+        ExprBuilder::Symbol(Symbol::Literal(Literal::Bootstrap(c)))
     }
 
-    pub fn alt(&self, expressions: impl IntoIterator<Item = ExprBuilder>) -> ExprBuilder {
-        ExprBuilder::Alt(expressions.into_iter().collect())
+    pub fn alt(&self, exprs: impl IntoIterator<Item = ExprBuilder>) -> ExprBuilder {
+        ExprBuilder::Alt(exprs.into_iter().collect())
     }
 
-    pub fn seq(&self, expressions: impl IntoIterator<Item = ExprBuilder>) -> ExprBuilder {
-        ExprBuilder::Seq(expressions.into_iter().collect())
+    pub fn seq(&self, exprs: impl IntoIterator<Item = ExprBuilder>) -> ExprBuilder {
+        ExprBuilder::Seq(exprs.into_iter().collect())
     }
 
-    pub fn opt(&self, expression: ExprBuilder) -> ExprBuilder {
-        ExprBuilder::Opt(Box::new(expression))
+    pub fn opt(&self, expr: ExprBuilder) -> ExprBuilder {
+        ExprBuilder::Opt(Box::new(expr))
     }
 
-    pub fn star(&self, expression: ExprBuilder) -> ExprBuilder {
-        ExprBuilder::Star(Box::new(expression))
+    pub fn star(&self, expr: ExprBuilder) -> ExprBuilder {
+        ExprBuilder::Star(Box::new(expr))
     }
 
-    pub fn plus(&self, expression: ExprBuilder) -> ExprBuilder {
-        ExprBuilder::Plus(Box::new(expression))
+    pub fn plus(&self, expr: ExprBuilder) -> ExprBuilder {
+        ExprBuilder::Plus(Box::new(expr))
     }
 
     fn compile_seq(&mut self, items: Vec<ExprBuilder>) -> ExprId {
@@ -248,9 +258,9 @@ impl RuleRegistryBuilder {
         self.registry.add_expression(Expr::Seq(compiled))
     }
 
-    fn token_id(&self, expression: &ExprBuilder) -> Option<RuleId> {
-        match expression {
-            ExprBuilder::Symbol(Ontology::Derived(RuleRef::Local(id))) => {
+    fn token_id(&self, expr: &ExprBuilder) -> Option<RuleId> {
+        match expr {
+            ExprBuilder::Symbol(Symbol::Construct(RuleRef::Local(id))) => {
                 self.token_classes.contains_key(id).then_some(*id)
             }
             _ => None,

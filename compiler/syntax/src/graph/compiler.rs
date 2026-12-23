@@ -1,10 +1,8 @@
 use std::collections::HashMap;
 
-use source::origin::Ontology;
-
 use crate::extensions::{
     ConstructId, ExtensionId, ExtensionRegistry, SyntaxExtension,
-    expression::{Expr, ExprId, RuleRef},
+    expression::{Expr, ExprId, RuleRef, Symbol},
     rule::RuleRegistry,
 };
 
@@ -67,7 +65,7 @@ impl GrammarCompiler {
 
             entries.insert(ConstructId::new(id, rule_id), start);
             self.add_transition(end, GraphTransition::Return);
-            self.compile_expr(&extension.get_registry(), rule.expression, fragment)?;
+            self.compile_expr(&extension.registry, rule.expression, fragment)?;
         }
 
         Ok(std::mem::take(&mut self.graph))
@@ -109,7 +107,7 @@ impl GrammarCompiler {
         fragment: Fragment,
     ) -> Result<(), ()> {
         let Fragment { start, end } = fragment;
-        match registry.expression(id) {
+        match registry.get_expression(id) {
             Expr::Seq(items) => {
                 let mut current = start;
                 let mut items = items.iter().peekable();
@@ -150,14 +148,14 @@ impl GrammarCompiler {
             }
             Expr::Plus(item) => self.compile_plus(registry, *item, fragment)?,
             Expr::Symbol(s) => match s {
-                Ontology::Primitive(literal) => self.add_transition(
+                Symbol::Literal(literal) => self.add_transition(
                     start,
                     GraphTransition::Match {
                         target: end,
                         literal: literal.clone(),
                     },
                 ),
-                Ontology::Derived(rr) => {
+                Symbol::Construct(rr) => {
                     let rule = match rr {
                         RuleRef::Local(id) => ConstructId::new(self.current_extension, *id),
                         RuleRef::External(name) => todo!(),

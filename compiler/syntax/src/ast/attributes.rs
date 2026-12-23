@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use source::{map::Region, module::path::ModulePath};
+use source::{ModulePath, Region};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct AttributeId(pub usize);
@@ -14,7 +14,7 @@ pub struct AttributeRegistry {
     pub definitions: HashMap<AttributeId, Attribute>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Annotation {
     Attribute,
     ModulePath,

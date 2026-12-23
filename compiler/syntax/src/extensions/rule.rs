@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use source::origin::Origin;
+use source::Region;
 
 use crate::{
     attributes::Annotation,
@@ -16,28 +16,28 @@ pub struct Rule {
     pub annotation: Option<Annotation>,
 }
 
-pub type RuleName = Origin<&'static str>;
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum RuleName {
+    Bootstrap(&'static str),
+    Derived(Region),
+}
 
 #[derive(Debug, Default, Clone)]
 pub struct RuleRegistry {
-    rules: HashMap<RuleId, Rule>,
-    names: HashMap<RuleName, RuleId>,
-    expressions: Vec<Expr>,
-    next_id: usize,
+    pub rules: HashMap<RuleId, Rule>,
+    pub names: HashMap<RuleName, RuleId>,
+    pub expressions: Vec<Expr>,
+    pub next_id: usize,
 }
 
 impl RuleRegistry {
-    pub fn iter(&self) -> impl Iterator<Item = (&RuleId, &Rule)> {
-        self.rules.iter()
+    pub fn get_rule(&self, id: RuleId) -> Option<&Rule> {
+        self.rules.get(&id)
     }
 
-    pub fn expression(&self, id: ExprId) -> &Expr {
+    pub fn get_expression(&self, id: ExprId) -> &Expr {
         let ExprId(index) = id;
         &self.expressions[index]
-    }
-
-    pub fn rule_id(&self, name: &RuleName) -> Option<RuleId> {
-        self.names.get(name).copied()
     }
 
     pub fn declare_rule(&mut self, name: RuleName) -> Result<RuleId, RuleName> {

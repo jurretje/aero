@@ -1,4 +1,4 @@
-use source::{location::Location, map::SourceId, span::Span};
+use source::{Location, SourceId, Span};
 
 use crate::extensions::expression::Symbol;
 

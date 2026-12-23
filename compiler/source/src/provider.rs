@@ -1,4 +1,4 @@
-use crate::{map::SourceMap, module::path::ModulePathView};
+use crate::{PathView, SourceMap};
 
 #[derive(Debug)]
 pub enum ProvideError<P: SourceProvider> {
@@ -14,7 +14,7 @@ pub trait SourceProvider {
     fn resolve(
         &self,
         sources: &SourceMap,
-        module: &(impl ModulePathView + ?Sized),
+        module: &(impl PathView + ?Sized),
     ) -> Result<Self::Location, Self::ResolveError>;
 
     fn load(&self, location: &Self::Location) -> Result<String, Self::LoadError>;

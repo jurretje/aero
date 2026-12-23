@@ -1,5 +1,5 @@
 use pipeline::compiler::Compiler;
-use source::{map::SourceMap, module::FileSystemSourceProvider};
+use source::{FileSystemSourceProvider, SourceMap};
 
 pub fn run_cli() -> Result<(), Box<dyn std::error::Error>> {
     let args = vec!["main"];

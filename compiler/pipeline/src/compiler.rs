@@ -1,7 +1,4 @@
-use source::{
-    map::{SourceId, SourceMap},
-    provider::SourceProvider,
-};
+use source::{SourceId, SourceMap, SourceProvider};
 use syntax::parsing::parser::Parser;
 
 #[derive(Debug, Clone)]
@@ -33,9 +30,11 @@ impl Compiler {
         let mut parser = Parser::new(sources, &provider).map_err(|_| ())?;
 
         for root in roots {
-            parser.parse(*root);
+            let result = parser.parse(*root);
+
+            dbg!(result);
         }
 
-        todo!()
+        Ok(())
     }
 }

@@ -1,4 +1,4 @@
-use source::map::SourceMap;
+use source::SourceMap;
 
 use crate::diagnostic::Diagnostic;
 

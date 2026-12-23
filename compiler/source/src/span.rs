@@ -1,10 +1,8 @@
 use std::fmt::Debug;
 
-use serde::Serialize;
-
 use crate::location::Location;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Span {
     pub start: Location,
     pub end: Location,
@@ -30,19 +28,19 @@ impl Span {
     }
 
     pub fn intersects(&self, other: Span) -> bool {
-        todo!()
+        self.start.offset < other.end.offset && other.start.offset < self.end.offset
     }
 
     pub fn contains(&self, offset: usize) -> bool {
-        todo!()
+        self.start.offset <= offset && offset < self.end.offset
     }
 
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.start.offset == self.end.offset
     }
 
     pub fn len(&self) -> usize {
-        todo!()
+        self.end.offset - self.start.offset
     }
 }
 

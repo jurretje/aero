@@ -1,11 +1,15 @@
-use source::origin::{Ontology, Origin};
+use source::Region;
 
 use crate::extensions::rule::{RuleId, RuleName};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ExprId(pub usize);
 
-pub type Literal = Origin<char>;
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Literal {
+    Bootstrap(char),
+    Extension(Region),
+} // assert the origin's region has length 1
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RuleRef {
@@ -13,7 +17,11 @@ pub enum RuleRef {
     External(RuleName),
 }
 
-pub type Symbol = Ontology<Literal, RuleRef>;
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Symbol {
+    Literal(Literal),
+    Construct(RuleRef),
+}
 
 #[derive(Debug, Clone)]
 pub enum Expr {

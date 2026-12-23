@@ -1,9 +1,9 @@
-pub mod astar;
-pub mod attributes;
+pub mod ast;
 pub mod extensions;
 pub mod graph;
 pub mod parsing;
 pub mod presentation;
 pub mod recognition;
 pub mod resolver;
-pub mod tree;
+
+pub use ast::{attributes, tree};

@@ -1,9 +1,6 @@
-use crate::{
-    module::path::ModulePathView,
-    origin::Ontology,
-    provider::{ProvideError, SourceProvider},
-    span::Span,
-};
+use std::fmt::Debug;
+
+use crate::{PathView, ProvideError, SourceProvider, Span};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SourceId(pub usize);
@@ -14,7 +11,13 @@ pub struct Region {
     pub span: Span,
 }
 
-pub type SourceName = Ontology<usize, Region>;
+#[derive(Debug, Clone, Copy)]
+pub enum SourceName {
+    Root(usize),
+    Dependent(Region),
+}
+
+pub trait SourceLocation: Debug {}
 
 #[derive(Debug)]
 pub struct Source {
@@ -22,7 +25,7 @@ pub struct Source {
     source: String,
 }
 
-#[derive(Default, Debug)]
+#[derive(Debug, Default)]
 pub struct SourceMap {
     root_names: Vec<String>,
     sources: Vec<Source>,
@@ -51,24 +54,24 @@ impl SourceMap {
             }
         };
 
-        Ok(self.insert(SourceName::Primitive(index), source))
+        Ok(self.insert(SourceName::Root(index), source))
     }
 
     pub fn load_source<P: SourceProvider>(
         &mut self,
         provider: &P,
-        module: &impl ModulePathView,
+        module: &impl PathView,
         origin: Region,
     ) -> Result<SourceId, ProvideError<P>> {
         let source = self.load(provider, module)?;
 
-        Ok(self.insert(SourceName::Derived(origin), source))
+        Ok(self.insert(SourceName::Dependent(origin), source))
     }
 
     fn load<'a, P>(
         &self,
         provider: &P,
-        module: &'a (impl ModulePathView + ?Sized),
+        module: &'a (impl PathView + ?Sized),
     ) -> Result<String, ProvideError<P>>
     where
         P: SourceProvider,
@@ -77,7 +80,9 @@ impl SourceMap {
             .resolve(self, module)
             .map_err(ProvideError::Resolve)?;
 
-        provider.load(&location).map_err(ProvideError::Load)
+        let source = provider.load(&location).map_err(ProvideError::Load)?;
+
+        Ok(source)
     }
 
     fn insert(&mut self, name: SourceName, source: String) -> SourceId {
@@ -99,12 +104,11 @@ impl SourceMap {
             source: &mut impl FnMut(T, &str, bool) -> Result<T, E>,
         ) -> Result<T, E> {
             match this.file_name(id) {
-                SourceName::Primitive(index) => root(this.root_name(*index)),
-                SourceName::Derived(region) => {
+                SourceName::Root(index) => root(this.root_name(*index)),
+                SourceName::Dependent(region) => {
                     let parent = inner(this, region.source, root, source)?;
 
-                    let is_root =
-                        matches!(this.file_name(region.source), SourceName::Primitive(_));
+                    let is_root = matches!(this.file_name(region.source), SourceName::Root(_));
 
                     source(parent, this.text(*region), is_root)
                 }

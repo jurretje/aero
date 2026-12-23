@@ -1,13 +1,12 @@
 use std::path::{Path, PathBuf};
 
-use crate::{
-    map::SourceMap,
-    module::{layout::FileSystemLayout, path::ModulePathView},
-    provider::SourceProvider,
-};
+use crate::{map::SourceMap, provider::SourceProvider};
 
-pub mod layout;
-pub mod path;
+mod layout;
+mod path;
+
+pub use layout::FileSystemLayout;
+pub use path::{ModulePath, PathView};
 
 #[derive(Debug)]
 pub struct FileSystemSourceProvider {
@@ -23,7 +22,7 @@ impl FileSystemSourceProvider {
         }
     }
 
-    fn module_path(&self, sources: &SourceMap, module: &(impl ModulePathView + ?Sized)) -> PathBuf {
+    fn module_path(&self, sources: &SourceMap, module: &(impl PathView + ?Sized)) -> PathBuf {
         module
             .segments(sources)
             .fold(PathBuf::new(), |path, segment| path.join(segment))
@@ -64,7 +63,7 @@ impl SourceProvider for FileSystemSourceProvider {
     fn resolve(
         &self,
         sources: &SourceMap,
-        module: &(impl ModulePathView + ?Sized),
+        module: &(impl PathView + ?Sized),
     ) -> Result<Self::Location, Self::ResolveError> {
         let path = self.module_path(sources, module);
 

@@ -12,8 +12,8 @@ pub mod rule;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ConstructId {
-    extension: ExtensionId,
-    rule: RuleId,
+    pub extension: ExtensionId,
+    pub rule: RuleId,
 }
 
 impl ConstructId {
@@ -27,8 +27,8 @@ pub struct ExtensionId(pub usize);
 
 #[derive(Debug)]
 pub struct SyntaxExtension {
-    registry: RuleRegistry,
-    dependencies: ExtensionScope,
+    pub registry: RuleRegistry,
+    pub dependencies: ExtensionScope,
 }
 
 impl SyntaxExtension {
@@ -36,12 +36,15 @@ impl SyntaxExtension {
         Self::default()
     }
 
-    pub fn get_registry(&self) -> &RuleRegistry {
-        &self.registry
+    pub fn from(registry: RuleRegistry) -> Self {
+        Self {
+            registry,
+            dependencies: ExtensionScope::default(),
+        }
     }
 
     pub fn iter(&self) -> impl Iterator<Item = (RuleId, &Rule)> {
-        self.get_registry().iter().map(|(&id, r)| (id, r))
+        self.registry.rules.iter().map(|(&id, r)| (id, r))
     }
 }
 
@@ -72,7 +75,13 @@ impl ExtensionRegistry {
         id
     }
 
+    pub fn get_registry(&self, id: ExtensionId) -> Option<&RuleRegistry> {
+        self.extensions.get(&id).map(|s| &s.registry)
+    }
+
     pub fn iter(&self) -> impl Iterator<Item = (ExtensionId, &SyntaxExtension)> {
-        self.extensions.iter().map(|(id, ext)| (*id, ext))
+        self.extensions
+            .iter()
+            .map(|(&id, extension)| (id, extension))
     }
 }

@@ -1,4 +1,4 @@
-use source::module::path::ModulePath;
+use source::ModulePath;
 
 use crate::{attributes::Annotation, extensions::ConstructId, tree::SyntaxTree};
 
