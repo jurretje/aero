@@ -6,12 +6,26 @@ use crate::extensions::{ConstructId, expression::ExprId};
 pub struct CursorFrame {
     pub construct: ConstructId,
     pub expression: ExprId,
-    pub sequence_index: usize,
+    pub index: usize,
+}
+
+impl CursorFrame {
+    pub fn new(construct: ConstructId, expression: ExprId) -> Self {
+        Self {
+            construct,
+            expression,
+            index: 0,
+        }
+    }
+
+    pub fn child(&self, expression: ExprId) -> Self {
+        Self::new(self.construct, expression)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ParsePosition {
-    pub source: SourceId, // really necessary, maybe pass SourceMap?
+    source: SourceId, // really necessary, maybe pass SourceMap?
     pub offset: usize,
     pub frames: Vec<CursorFrame>,
 }

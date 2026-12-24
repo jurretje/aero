@@ -1,4 +1,4 @@
-use source::Region;
+use source::{Region, SourceMap};
 
 use crate::extensions::rule::{RuleId, RuleName};
 
@@ -8,8 +8,20 @@ pub struct ExprId(pub usize);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Literal {
     Bootstrap(char),
-    Extension(Region),
-} // assert the origin's region has length 1
+    Extension(Region), // assert the origin's region has length 1
+}
+
+impl Literal {
+    pub fn resolve<'a>(&self, sources: &'a SourceMap) -> char {
+        match self {
+            Literal::Bootstrap(c) => *c,
+            Literal::Extension(region) => {
+                assert!(region.span.len() == 1); // TODO
+                sources.text(*region).chars().next().unwrap()
+            }
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RuleRef {

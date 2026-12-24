@@ -17,13 +17,25 @@ pub struct AttributeRegistry {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Annotation {
     Attribute,
+    Module,
     ModulePath,
-    Identifier,
-    Ind,
+    Inductive,
+    Ident,
+    QualifiedIdent,
+    BinderGroup,
+    ExplicitBinder,
+    ImplicitBinder,
+    SelfType,
     Const,
     Expr,
     Lambda,
-    Forall,
+    Pi,
+    Prop,
+    Sort,
+    LevelIdent,
+    LevelZero,
+    LevelSucc,
+    LevelMax,
 }
 
 pub struct AttributeResolver {}

@@ -110,6 +110,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "desugaring"
+version = "0.1.0"
+dependencies = [
+ "surface",
+ "syntax",
+]
+
+[[package]]
 name = "diagnostics"
 version = "0.1.0"
 dependencies = [

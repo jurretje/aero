@@ -17,12 +17,10 @@ pub enum SourceName {
     Dependent(Region),
 }
 
-pub trait SourceLocation: Debug {}
-
 #[derive(Debug)]
 pub struct Source {
     pub name: SourceName,
-    source: String,
+    src: String,
 }
 
 #[derive(Debug, Default)]
@@ -87,7 +85,7 @@ impl SourceMap {
 
     fn insert(&mut self, name: SourceName, source: String) -> SourceId {
         let id = SourceId(self.sources.len());
-        self.sources.push(Source { name, source });
+        self.sources.push(Source { name, src: source });
         id
     }
 
@@ -128,7 +126,7 @@ impl SourceMap {
 
     pub fn source(&self, id: SourceId) -> &str {
         let SourceId(index) = id;
-        &self.sources[index].source
+        &self.sources[index].src
     }
 
     pub fn text(&self, region: Region) -> &str {

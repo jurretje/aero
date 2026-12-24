@@ -62,6 +62,37 @@ impl ParseState {
         }
     }
 
+    pub fn advance_sequence(&mut self, items: &[ExprId]) -> bool {
+        let Some(frame) = self.position.frames.last_mut() else {
+            return false;
+        };
+
+        let Some(expression) = items.get(frame.index).copied() else {
+            return true;
+        };
+
+        let child = frame.child(expression);
+        frame.index += 1;
+
+        self.push_frame(child);
+        true
+    }
+
+    pub fn branch(&self, expressions: &[ExprId]) -> Vec<Self> {
+        expressions
+            .iter()
+            .enumerate()
+            .filter_map(|(index, &expression)| {
+                let mut branch = self.clone();
+                let frame = branch.position.frames.last_mut()?;
+                frame.index = index;
+                let child = frame.child(expression);
+                branch.push_frame(child);
+                Some(branch)
+            })
+            .collect()
+    }
+
     pub fn push_frame(&mut self, frame: CursorFrame) {
         self.position.frames.push(frame);
     }
@@ -119,10 +150,8 @@ impl<'a, P: SourceProvider> Parser<'a, P> {
     }
 
     pub fn parse(&mut self, id: SourceId) -> ParseResult {
-        let src = self.sources.source(id);
-
         let measure = Instant::now();
-        if let Ok(tree) = self.parse_exact(src, id) {
+        if let Ok(tree) = self.parse_exact(id) {
             return ParseResult {
                 output: Ok(tree),
                 stats: ParseStats {
@@ -131,7 +160,7 @@ impl<'a, P: SourceProvider> Parser<'a, P> {
             };
         }
 
-        self.recover(src)
+        self.recover(id)
     }
 
     fn initial_state(&self, source: SourceId) -> Result<ParseState, ()> {
@@ -146,19 +175,20 @@ impl<'a, P: SourceProvider> Parser<'a, P> {
         state.push_frame(CursorFrame {
             construct,
             expression: registry.rules[&construct.rule].expression,
-            sequence_index: 0,
+            index: 0,
         });
 
         Ok(state)
     }
 
-    fn parse_exact(&self, src: &str, source: SourceId) -> Result<SyntaxTree, ()> {
+    fn parse_exact(&self, source: SourceId) -> Result<SyntaxTree, ()> {
         let init = self.initial_state(source)?;
 
         let mut pending = vec![init];
 
         while let Some(state) = pending.pop() {
-            match self.advance(src, &state, false)? {
+            dbg!(&state);
+            match self.advance(source, &state, false)? {
                 Step::Continue(states) => {
                     pending.extend(states);
                 }
@@ -172,74 +202,84 @@ impl<'a, P: SourceProvider> Parser<'a, P> {
         todo!()
     }
 
-    fn advance(&self, src: &str, state: &ParseState, edits: bool) -> Result<Step, ()> {
-        let mut state = state.clone();
-
-        loop {
-            let Some(frame) = state.position.frames.last().cloned() else {
-                return Ok(Step::Complete);
-            };
-
-            let registry = self
-                .extension_registry
-                .get_registry(frame.construct.extension)
-                .ok_or_else(|| todo!())?;
-
-            let expr = registry.get_expression(frame.expression);
-
-            match expr {
-                Expr::Symbol(Symbol::Literal(literal)) => {
-                    if !self.match_literal(src, &mut state, *literal) {
-                        return Ok(Step::Failure);
-                    }
-
-                    state.pop_frame();
-                }
-                Expr::Symbol(Symbol::Construct(rule)) => {
-                    let rule = match rule {
-                        RuleRef::Local(rule_id) => *rule_id,
-                        RuleRef::External(_) => todo!(),
-                    };
-
-                    let expression = registry.rules[&rule].expression;
-
-                    state.push_frame(CursorFrame {
-                        construct: ConstructId {
-                            extension: frame.construct.extension,
-                            rule,
-                        },
-                        expression,
-                        sequence_index: 0,
-                    });
-                }
-                Expr::Seq(items) => {
-                    let index = frame.sequence_index;
-
-                    if index >= items.len() {
-                        todo!()
-                    }
-
-                    todo!()
-                }
-                Expr::Alt(items) => todo!(),
-                Expr::Opt(inner) => todo!(),
-                Expr::Star(inner) => todo!(),
-                Expr::Plus(inner) => todo!(),
-            }
-        }
-
-        todo!()
-    }
-
-    fn match_literal(&self, src: &str, state: &mut ParseState, literal: Literal) -> bool {
-        let expected = match literal {
-            Literal::Bootstrap(c) => c,
-            Literal::Extension(r) => {
-                todo!()
-            }
+    fn advance(&self, source: SourceId, state: &ParseState, edits: bool) -> Result<Step, ()> {
+        let Some(frame) = state.position.frames.last().cloned() else {
+            return Ok(Step::Complete);
         };
 
-        let Some(actual) = src[state.position.offset..].chars().next() else {
+        let registry = self
+            .extension_registry
+            .get_registry(frame.construct.extension)
+            .ok_or_else(|| todo!())?;
+
+        let expr = registry.get_expression(frame.expression);
+
+        match expr {
+            Expr::Symbol(Symbol::Literal(literal)) => {
+                let mut next = state.clone();
+
+                if !self.match_literal(source, &mut next, *literal) {
+                    return Ok(Step::Failure);
+                }
+
+                next.pop_frame();
+                Ok(Step::Continue(vec![next]))
+            }
+            Expr::Symbol(Symbol::Construct(rule)) => {
+                let rule = match rule {
+                    RuleRef::Local(rule_id) => *rule_id,
+                    RuleRef::External(_) => todo!(),
+                };
+
+                let mut next = state.clone();
+                next.pop_frame();
+
+                next.push_frame(CursorFrame {
+                    construct: ConstructId {
+                        extension: frame.construct.extension,
+                        rule,
+                    },
+                    expression: registry.rules[&rule].expression,
+                    index: 0,
+                });
+
+                Ok(Step::Continue(vec![next]))
+            }
+            Expr::Seq(items) => {
+                let index = frame.index;
+
+                if index >= items.len() {
+                    todo!()
+                }
+
+                let mut next = state.clone();
+                if !next.advance_sequence(items) {
+                    return Ok(Step::Failure);
+                }
+
+                Ok(Step::Continue(vec![next]))
+            }
+            Expr::Alt(items) => {
+                let branches = state.branch(items);
+                if branches.is_empty() {
+                    Ok(Step::Failure)
+                } else {
+                    Ok(Step::Continue(branches))
+                }
+            }
+            Expr::Opt(inner) => todo!(),
+            Expr::Star(inner) => todo!(),
+            Expr::Plus(inner) => todo!(),
+        }
+    }
+
+    fn match_literal(&self, source: SourceId, state: &mut ParseState, literal: Literal) -> bool {
+        let expected = literal.resolve(self.sources);
+
+        let Some(actual) = self.sources.source(source)[state.position.offset..]
+            .chars()
+            .next()
+        else {
             return false;
         };
 
@@ -251,10 +291,6 @@ impl<'a, P: SourceProvider> Parser<'a, P> {
         true
     }
 
-    fn branch(&self, state: &ParseState, expressions: &[ExprId]) -> Step {
-        todo!()
-    }
-
     fn distance(&mut self) -> ParseCost {
         todo!()
     }
@@ -262,7 +298,7 @@ impl<'a, P: SourceProvider> Parser<'a, P> {
     fn cached(&self, id: ExprId, start: usize, end: usize, edits: bool) -> Option<()> {
         todo!()
     }
-    fn recover(&self, src: &str) -> ParseResult {
+    fn recover(&self, source: SourceId) -> ParseResult {
         todo!()
     }
 
