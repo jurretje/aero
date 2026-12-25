@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 
-use source::{ModulePath, Region};
+use source::Region;
+
+use crate::resolvers::module_path::ModulePath;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct AttributeId(pub usize);

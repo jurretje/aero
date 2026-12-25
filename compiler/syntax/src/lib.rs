@@ -4,6 +4,6 @@ pub mod graph;
 pub mod parsing;
 pub mod presentation;
 pub mod recognition;
-pub mod resolver;
+pub mod resolvers;
 
 pub use ast::{attributes, tree};

@@ -15,6 +15,7 @@ use crate::{
     parsing::{
         edit::Edit,
         position::{CursorFrame, ParsePosition},
+        state::ParseState,
     },
     tree::SyntaxTree,
 };
@@ -43,62 +44,6 @@ impl ExtensionScope {
         let mut extensions = HashSet::new();
         extensions.insert(id);
         Self { extensions }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ParseState {
-    pub position: ParsePosition,
-    pub scope: ExtensionScope,
-    pub edits: Vec<Edit>,
-}
-
-impl ParseState {
-    pub fn new(source: SourceId, bootstrap: ExtensionId) -> Self {
-        Self {
-            position: ParsePosition::new(source),
-            scope: ExtensionScope::bootstrap(bootstrap),
-            edits: Vec::new(),
-        }
-    }
-
-    pub fn advance_sequence(&mut self, items: &[ExprId]) -> bool {
-        let Some(frame) = self.position.frames.last_mut() else {
-            return false;
-        };
-
-        let Some(expression) = items.get(frame.index).copied() else {
-            return true;
-        };
-
-        let child = frame.child(expression);
-        frame.index += 1;
-
-        self.push_frame(child);
-        true
-    }
-
-    pub fn branch(&self, expressions: &[ExprId]) -> Vec<Self> {
-        expressions
-            .iter()
-            .enumerate()
-            .filter_map(|(index, &expression)| {
-                let mut branch = self.clone();
-                let frame = branch.position.frames.last_mut()?;
-                frame.index = index;
-                let child = frame.child(expression);
-                branch.push_frame(child);
-                Some(branch)
-            })
-            .collect()
-    }
-
-    pub fn push_frame(&mut self, frame: CursorFrame) {
-        self.position.frames.push(frame);
-    }
-
-    pub fn pop_frame(&mut self) {
-        self.position.frames.pop();
     }
 }
 
@@ -170,6 +115,7 @@ impl<'a, P: SourceProvider> Parser<'a, P> {
             .extension_registry
             .get_registry(self.bootstrap)
             .ok_or_else(|| todo!())?;
+        
         let construct = self.cfg.start;
 
         state.push_frame(CursorFrame {
@@ -188,7 +134,7 @@ impl<'a, P: SourceProvider> Parser<'a, P> {
 
         while let Some(state) = pending.pop() {
             dbg!(&state);
-            match self.advance(source, &state, false)? {
+            match self.expand(source, &state, false)? {
                 Step::Continue(states) => {
                     pending.extend(states);
                 }
@@ -202,7 +148,7 @@ impl<'a, P: SourceProvider> Parser<'a, P> {
         todo!()
     }
 
-    fn advance(&self, source: SourceId, state: &ParseState, edits: bool) -> Result<Step, ()> {
+    fn expand(&self, source: SourceId, state: &ParseState, edits: bool) -> Result<Step, ()> {
         let Some(frame) = state.position.frames.last().cloned() else {
             return Ok(Step::Complete);
         };
@@ -280,7 +226,7 @@ impl<'a, P: SourceProvider> Parser<'a, P> {
             .chars()
             .next()
         else {
-            return false;
+            todo!()
         };
 
         if actual != expected {

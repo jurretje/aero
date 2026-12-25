@@ -11,6 +11,12 @@ pub struct Region {
     pub span: Span,
 }
 
+impl Region {
+    pub fn new(source: SourceId, span: Span) -> Self {
+        Self { source, span }
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub enum SourceName {
     Root(usize),

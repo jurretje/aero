@@ -6,7 +6,7 @@ mod layout;
 mod path;
 
 pub use layout::FileSystemLayout;
-pub use path::{ModulePath, PathView};
+pub use path::PathView;
 
 #[derive(Debug)]
 pub struct FileSystemSourceProvider {
